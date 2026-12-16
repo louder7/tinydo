@@ -1,0 +1,37 @@
+/*
+页面级深色 · 记分局页（颜色最密的一页）。
+@import "./record-wxa-auto-dark.wxss";  ← 必须落在 record.wxss 的**最后一行**。
+保留：.part-tag / .chicken-slot / .net-cell 这一批象牙牌面，同 index/table 的理由——
+      它们计的是「牌」，夜局里牌是实物，反白反而看不出是牌。
+补：本页硬编码的浅底（.ting-chip / .add-gang 的 #fff、.victim-picker / .bind-box /
+    .warn-box / .preview-card 的浅色底、.record-bar 的 rgba(255,255,255,.97)），
+    以及 --minus 在暗底上做底色时白字压不住的那几处。
+注意 .ting-chip.on：它是「报听」的选中态，底色用 var(--minus)（绿=出分语义），
+    暗底上 --minus 提亮后白字只剩 2.2:1，所以字色改成深墨绿，不是改底色。
+ */
+@media (prefers-color-scheme: dark) {
+    .ting-chip { background: var(--soft); }
+    .ting-chip.on { color: #05180d; background: var(--minus); border-color: var(--minus); }
+    .add-gang { background: var(--soft); }
+    .ting-badge { border-color: rgba(79, 191, 139, 0.45); }
+
+    .must-line { background: #3a1f1c; color: #f2a99e; border-color: #6d3630; }
+
+    .chicken-slot.k2::after { color: #6b6558; }
+    .mk-table { color: #4fbf8b; }
+    .mk-hand { color: #9aa3b0; }
+    .mk-cj { color: #f0907f; }
+
+    .victim-picker { background: #1d2740; border-color: #33456b; color: #a9c6ec; }
+
+    .bind-box { background: #37300f; color: #f2dc9e; border-color: #6b5626; }
+    .bind-sub { color: #d8bd84; }
+
+    .preview-card { background: #242935; border-color: #7d6329; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.4); }
+    .warn-box { background: #3a1f1c; color: #f2a99e; border-color: #6d3630; }
+
+    .zero-line { background: linear-gradient(110deg, var(--soft), #232936); }
+    .zero-ok { color: #6d9fe0; }
+
+    .record-bar { background: rgba(26, 29, 36, 0.97); box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.45); }
+}

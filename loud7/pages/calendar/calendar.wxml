@@ -1,0 +1,101 @@
+<view class="tiny-page">
+  <view class="tiny-title">日子里的小事</view>
+  <view class="tiny-sub">行程、账务、牌局和饮食，自动汇到这一天。</view>
+
+  <view class="view-head">
+    <view class="view-switch">
+      <view class="switch-item {{view === 'calendar' ? 'on' : ''}}" bindtap="switchView" data-view="calendar" aria-label="日历图视角">日历图</view>
+      <view class="switch-item {{view === 'heat' ? 'on' : ''}}" bindtap="switchView" data-view="heat" aria-label="热力图视角">热力图</view>
+    </view>
+    <view class="refresh" bindtap="reload">{{loading ? '同步中…' : '刷新'}}</view>
+  </view>
+
+  <view class="sync-warning tiny-note" wx:if="{{warning}}">{{warning}}，点「刷新」重试。已同步的活动仍可查看。</view>
+
+  <block wx:if="{{view === 'calendar'}}">
+    <view class="tiny-card calendar">
+      <view class="month-row">
+        <view class="month-arrow" bindtap="changeMonth" data-step="-1" aria-label="上个月">‹</view>
+        <view class="tiny-heading month-title">{{monthTitle}}</view>
+        <view class="month-arrow" bindtap="changeMonth" data-step="1" aria-label="下个月">›</view>
+      </view>
+      <view class="weekdays"><view wx:for="{{weekdays}}" wx:key="*this">{{item}}</view></view>
+      <view class="days">
+        <view wx:for="{{days}}" wx:key="key" id="cell-{{index}}"
+              class="day {{item.outside ? 'outside' : ''}} {{item.selected ? 'selected' : ''}} {{item.today ? 'today' : ''}}"
+              bindtap="onDayTap" data-date="{{item.outside ? '' : item.key}}" data-index="{{index}}"
+              aria-label="{{item.number}}日{{item.total ? '，有记录' : ''}}">
+          <view class="hl r-{{item.hl}}" wx:if="{{item.total}}"></view>
+          <view class="day-badge"><text class="day-num">{{item.number}}</text></view>
+        </view>
+      </view>
+      <view class="plain-btn go-today" bindtap="goToday">回到今天</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="tiny-card heat-top">
+      <view class="heat-scale">
+        <view class="scale-item {{scale === 'week' ? 'on' : ''}}" bindtap="switchScale" data-scale="week">周</view>
+        <view class="scale-item {{scale === 'month' ? 'on' : ''}}" bindtap="switchScale" data-scale="month">月</view>
+        <view class="scale-item {{scale === 'year' ? 'on' : ''}}" bindtap="switchScale" data-scale="year">年</view>
+      </view>
+      <view class="heat-nav">
+        <view class="heat-arrow {{heat.prevDisabled ? 'off' : ''}}" bindtap="heatPrev" aria-label="上一段">‹</view>
+        <view class="heat-nav-title">{{heat.label}}</view>
+        <view class="heat-arrow {{heat.nextDisabled ? 'off' : ''}}" bindtap="heatNext" aria-label="下一段">›</view>
+      </view>
+      <view class="heat-summary">{{heat.summary.activeDays}} 天有记录 · 共 {{heat.summary.events}} 件</view>
+    </view>
+
+    <view class="tiny-card heat-card" wx:for="{{heat.sections}}" wx:for-item="sec" wx:key="id">
+      <block wx:if="{{scale !== 'year'}}">
+        <view class="sec-side s-{{scale}}">
+          <view class="sec-label">
+            <view class="sec-name-row"><text class="sec-icon">{{sec.icon}}</text><text class="sec-name">{{sec.name}}</text></view>
+            <view class="sec-stats">{{sec.days}}天 · {{sec.times}}次记录</view>
+          </view>
+          <view class="sec-main">
+            <view class="sec-weekdays" wx:if="{{scale === 'week'}}">
+              <view wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+            </view>
+            <view class="sec-grid row-{{sec.id}} {{scale === 'week' ? 'g-week' : 'g-month'}}">
+              <view class="heat-cell lv{{cell.level}} {{scale === 'week' && cell.count ? 'tappable' : ''}}"
+                    wx:for="{{sec.cells}}" wx:for-item="cell" wx:key="key"
+                    bindtap="onHeatCellTap" data-date="{{scale === 'week' ? cell.key : ''}}"
+                    hover-class="{{scale === 'week' && cell.count ? 'heat-cell-press' : 'none'}}"
+                    aria-label="{{scale === 'week' ? cell.key + (cell.count ? '，' + cell.count + '件' : '') : ''}}">
+                <text wx:if="{{scale === 'week' && cell.count}}">{{cell.count}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="sec-head">
+          <view class="sec-name-row"><text class="sec-icon">{{sec.icon}}</text><text class="sec-name">{{sec.name}}</text></view>
+          <view class="sec-stats">{{sec.days}}天 · {{sec.times}}次记录</view>
+        </view>
+        <view class="sec-grid row-{{sec.id}} g-year">
+          <view class="heat-cell lv{{cell.level}}" wx:for="{{sec.cells}}" wx:for-item="cell" wx:key="key"></view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <view class="bubble-mask" wx:if="{{bubble.show}}" bindtap="closeBubble"></view>
+  <view class="bubble {{bubble.anim}} {{bubble.below ? 'below' : ''}}" wx:if="{{bubble.show}}"
+        style="left:{{bubble.left}}px;top:{{bubble.top}}px;transform-origin:{{bubble.arrowLeft + 9}}px {{bubble.below ? '0%' : '100%'}};">
+    <view class="bubble-title">{{bubble.label}}</view>
+    <view class="bubble-item" wx:for="{{bubble.items}}" wx:key="id" hover-class="bubble-item-press" bindtap="openBubbleDay">
+      <view class="bubble-emoji">{{item.icon}}</view>
+      <view class="bubble-copy">
+        <view class="bubble-name">{{item.name}}</view>
+        <view class="bubble-note" wx:if="{{item.note}}">{{item.note}}</view>
+      </view>
+    </view>
+    <view class="bubble-arrow" style="left:{{bubble.arrowLeft}}px;"></view>
+  </view>
+
+  <view class="local-note tiny-note">旅行、牌局与饮食记录自动汇总。<view>小事一下 · TinyDo</view></view>
+</view>

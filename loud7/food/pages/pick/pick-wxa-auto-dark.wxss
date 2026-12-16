@@ -1,0 +1,43 @@
+/*
+页面级深色 · 选食物页（二级页）。
+@import "./pick-wxa-auto-dark.wxss";  ← 必须落在 pick.wxss 的**最后一行**。
+与 history 那份重复的只有同名类（.page / .search-bar / .panel / .btn / 放大镜 / 搜索提示），
+因为 food 两页之间没有公共 wxss 可 import；将来要收口就抽 food/styles/。
+保留：.mt.on 的橙底白字（同 history 的理由）。
+搜索框里的放大镜是纯 CSS 画的（.glass-ring / .glass-handle 直接用品牌橙），
+橙色在暗底上本来就是亮的，不用动。
+ */
+@media (prefers-color-scheme: dark) {
+    .page { background: #14161b; }
+
+    .block-title { color: #8f96a0; }
+
+    .date-face { background: #1c1f26; border-color: #3a3f48; }
+    .date-value { color: #e6e2dd; }
+    .date-arrow { color: #7e8790; }
+    .date-note { color: #8f96a0; }
+
+    /* 餐别未选中：白底灰字 → 深底浅字 */
+    .mt { background: #1c1f26; color: #c3b8ac; border-color: #3a3f48; }
+
+    .search-bar {
+        background: #1c1f26;
+        border-color: #5a4235;
+        box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.36);
+    }
+    .search-input { color: #e6e2dd; }
+    .search-ph { color: #7e8790; }
+    .sh-hint { color: #7e8790; }
+    .sh-manual { color: #e0a06a; }
+
+    .panel { background: #1c1f26; }
+    .hit { border-bottom-color: #282c34; }
+    .hit-name { color: #e6e2dd; }
+    .hit-meta { color: #8f96a0; }
+    .hit-add { background: #2f2a33; color: #f08a5c; }
+
+    .miss-text { color: #8f96a0; }
+    .miss-act { color: #f08a5c; }
+
+    .tip, .add-tip { color: #7e8790; }
+}

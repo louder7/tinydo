@@ -1,0 +1,31 @@
+<view class="view">
+  <view class="card">
+    <view class="section-title">人工调整</view>
+    <view class="lead">
+      用于规则里「待确认」或当场有争议的情况：明确写下谁付谁、多少分、为什么。
+      这类记录会单独标注「人工调整」，不参与自动结算，也可随时作废。
+    </view>
+  </view>
+
+  <view class="card">
+    <view wx:for="{{items}}" wx:key="index" class="adj-item">
+      <view class="row pair-row">
+        <picker class="grow" range="{{playerNames}}" value="{{item.fromIndex}}" bindchange="onFrom" data-index="{{index}}">
+          <view class="picker">{{playerNames[item.fromIndex]}} 付 ▾</view>
+        </picker>
+        <view class="adj-arrow">→</view>
+        <picker class="grow" range="{{playerNames}}" value="{{item.toIndex}}" bindchange="onTo" data-index="{{index}}">
+          <view class="picker">{{playerNames[item.toIndex]}} 收 ▾</view>
+        </picker>
+        <view class="btn-sm danger" hover-class="pressed" bindtap="delItem" data-index="{{index}}">删</view>
+      </view>
+      <view class="row pair-row-tight">
+        <input class="input adj-amount" type="number" value="{{item.amount}}" bindinput="onAmount" data-index="{{index}}" placeholder="分数" />
+        <input class="input grow" value="{{item.note}}" bindinput="onNote" data-index="{{index}}" placeholder="原因" />
+      </view>
+    </view>
+    <view class="btn-sm ghost" hover-class="pressed" bindtap="addItem">＋ 再加一笔</view>
+  </view>
+
+  <view class="btn btn-block {{submitting ? 'disabled' : ''}}" hover-class="pressed" bindtap="onSubmit">确认入账</view>
+</view>

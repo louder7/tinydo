@@ -1,0 +1,34 @@
+<view class="tiny-page">
+  <view class="tiny-title">我的小事</view>
+  <view class="tiny-sub">记下牌局，留下旅行账务。</view>
+  <view class="tiny-card">
+    <view class="tiny-row identity">
+      <button class="avatar" wx:if="{{editing}}" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" aria-label="选择个人头像"><image wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" /><text wx:else>我</text></button>
+      <view class="avatar" wx:else><image wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" /><text wx:else>我</text></view>
+      <view class="identity-copy"><view class="tiny-heading">{{nickname || '你好，新朋友'}}</view><view class="tiny-note">{{bio || '把生活里的小事，轻轻安排好。'}}</view></view>
+      <button class="tiny-plain" wx:if="{{!editing}}" bindtap="edit">编辑</button>
+    </view>
+    <view wx:if="{{editing}}">
+      <view class="tiny-note avatar-hint">点头像换一张自己喜欢的照片</view>
+      <view class="tiny-label">怎么称呼你</view><input class="tiny-input" type="nickname" placeholder="你的昵称" value="{{nickname}}" maxlength="20" bindinput="changeNickname" bindblur="changeNickname" />
+      <view class="tiny-label">关于你（选填）</view><input class="tiny-input" placeholder="比如：爱旅行，也爱和朋友打牌" value="{{bio}}" maxlength="60" bindinput="changeBio" />
+      <button class="tiny-primary" bindtap="save" loading="{{saving}}" disabled="{{saving}}">保存资料</button><button class="tiny-plain cancel" bindtap="cancel" disabled="{{saving}}">取消</button>
+    </view>
+  </view>
+  <view class="summary">
+    <view class="tiny-card metric"><view class="number">{{activeDays}}<text>天</text></view><view class="tiny-note">有活动的日子</view></view>
+    <view class="tiny-card metric"><view class="number">{{roundCount}}<text>局</text></view><view class="tiny-note">参与的麻将</view></view>
+    <view class="tiny-card metric"><view class="number">{{ledgerCount}}<text>笔</text></view><view class="tiny-note">旅行中的账务</view></view>
+    <view class="tiny-card metric"><view class="number">{{mealCount}}<text>餐</text></view><view class="tiny-note">记录的饮食</view></view>
+  </view>
+  <view class="tiny-card">
+    <view class="tiny-heading">我的活动经历</view>
+    <view class="tiny-note" wx:if="{{activityWarning}}">{{activityWarning}}</view>
+    <view class="tiny-note" wx:if="{{loading}}">正在同步活动…</view>
+    <view class="tiny-note" wx:elif="{{!history.length && !activityWarning}}">还没有记录。</view>
+    <navigator class="history-row" wx:for="{{history}}" wx:key="id" url="{{item.url}}" hover-class="none">
+      <view class="history-icon">{{item.icon}}</view><view class="history-copy"><view>{{item.name}}</view><view class="tiny-note">{{item.note}} · {{item.start}}</view></view><text>›</text>
+    </navigator>
+  </view>
+  <view class="local-note tiny-note">资料保存在本机。<view>小事一下 · TinyDo</view></view>
+</view>

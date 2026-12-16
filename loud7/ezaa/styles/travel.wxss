@@ -1,0 +1,33 @@
+/* Travel-only visual theme; shared app and other tools are unchanged. */
+page { background: #fff9f3; color: #34302d; }
+.panel { border-radius: 36rpx; background: #fffdf9; box-shadow: 0 8rpx 28rpx rgba(144,105,70,.035); }
+.subtle { color: #998b7e; }
+.button { background: linear-gradient(110deg, #ff9068, #ff7d58); border-radius: 28rpx; box-shadow: 0 6rpx 18rpx rgba(239,123,86,.10); }
+.button.secondary { background: #fff0e5; color: #c45e42; box-shadow: none; }
+.button.danger { background: #b91c1c; box-shadow: none; }
+.input, .textarea { background: #faf6f0; border-color: #f0e6da; border-radius: 18rpx; }
+.chip { border-color: #e9e0d5; color: #81766b; border-radius: 20rpx; }
+.chip.active { background: #f47e59; border-color: #f47e59; color: #fff; }
+
+/* ── 底部抽屉：低频说明（帮助、结算规则）收在这里，不占正文 ── */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+.sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60; background: rgba(52, 40, 32, .45); animation: sheet-fade 180ms ease-out both; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; display: flex; flex-direction: column; max-height: 78vh; box-sizing: border-box; padding: 8rpx 32rpx calc(28rpx + env(safe-area-inset-bottom)); background: #fff; border-radius: 32rpx 32rpx 0 0; animation: sheet-up 240ms cubic-bezier(.22,.61,.36,1) both; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 20rpx 0 8rpx; }
+.sheet-title { font-size: 32rpx; font-weight: 700; color: #3a3129; }
+.sheet-close { min-height: 88rpx; display: flex; align-items: center; padding: 0 8rpx 0 28rpx; font-size: 27rpx; color: #c45e42; }
+.sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.step-row { display: flex; gap: 20rpx; padding: 22rpx 0; border-top: 1rpx solid #f4ece3; }
+.step-row:first-child { border-top: 0; }
+.step-no { flex: none; width: 44rpx; height: 44rpx; border-radius: 50%; background: #fff0e5; color: #c45e42; font-size: 24rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step-copy { flex: 1; min-width: 0; }
+.step-name { font-size: 28rpx; font-weight: 600; color: #3a3129; }
+.step-desc { font-size: 25rpx; line-height: 1.65; color: #7d7267; margin-top: 6rpx; }
+.sheet-note { margin-top: 10rpx; padding: 20rpx 0 4rpx; border-top: 1rpx solid #f4ece3; font-size: 24rpx; line-height: 1.7; color: #8a7f74; }
+.rules-entry { display: flex; align-items: center; justify-content: space-between; padding: 30rpx 28rpx; background: #fff; font-size: 27rpx; color: #4a4038; }
+.rules-entry .lead { font-weight: 600; }
+.rules-entry .chevron { color: #c45e42; font-size: 26rpx; }
+.rule-item { padding: 20rpx 0; border-top: 1rpx solid #f4ece3; font-size: 26rpx; line-height: 1.75; color: #5d534a; }
+.rule-item:first-child { border-top: 0; }
+.rule-lead { font-weight: 600; color: #3a3129; }

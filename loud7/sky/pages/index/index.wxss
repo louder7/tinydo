@@ -1,0 +1,674 @@
+@import "../../styles/skytabs.wxss";
+@import "../../styles/citypicker.wxss";
+
+/* 天象 · 海况 页面样式。
+   配色跟着小程序主视觉走：#f3f5f4 页底、#ffffff 卡片、#24272b 正文、
+   #df582e 强调色。这里不允许另起一套深色调——之前就是这么跑偏的。 */
+
+.page {
+  padding: 24rpx 24rpx 60rpx;
+  background: #f3f5f4;
+  min-height: 100vh;
+}
+
+/* 当前太阳状态 */
+.sun-now {
+  margin-top: 20rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 300rpx;
+  overflow: hidden;
+  background: linear-gradient(120deg, #fff5ee 0%, #ffffff 100%);
+  border: 1rpx solid rgba(223, 88, 46, 0.12);
+  border-radius: 20rpx;
+}
+/* 内边距挪到左右两栏上，卡片自己不设 padding。
+   overflow 的裁切边界是 padding box——卡片一旦有 padding，插画就贴不到卡片边缘。 */
+.sun-now-left { flex: 1; min-width: 0; max-width: 46%; padding: 26rpx 0 26rpx 28rpx; position: relative; z-index: 1; }
+.sun-now-right { flex-shrink: 0; text-align: right; align-self: flex-start; padding: 26rpx 28rpx 0 0; position: relative; z-index: 1; }
+.sun-alt { font-size: 56rpx; color: #df582e; font-weight: 600; line-height: 1; }
+.deg { font-size: 30rpx; }
+.sun-alt-label { font-size: 22rpx; color: #6b7280; margin-top: 10rpx; }
+.sun-azimuth { font-size: 22rpx; color: #6b7280; margin-top: 8rpx; }
+.sun-state { font-size: 28rpx; color: #24272b; text-align: right; }
+.sun-polar {
+  font-size: 22rpx;
+  color: #0f766e;
+  margin-top: 8rpx;
+  text-align: right;
+}
+
+/* 太阳状态卡右下角的插画（原型 01）：云朵和太阳贴着卡片右下角，
+   超出卡片的部分由 .sun-now 的 overflow 裁掉。
+   两个 z-index 是关键——插画绝对定位后画在文字上面，
+   极昼/极夜多一行时文字会压到插画上，不给 z-index 就被插画盖住。
+   素材是透明 PNG（白底在 sky/assets/art/build_art.py 里抠掉），
+   所以渐变卡面上不会露出白方块。 */
+.sun-art {
+  position: absolute;
+  right: -6rpx;
+  bottom: -6rpx;
+  width: 360rpx;
+  height: 247rpx;
+  z-index: 0;
+}
+.sun-art-img { width: 100%; height: 100%; display: block; }
+.sun-art-ph {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1rpx dashed rgba(223, 88, 46, 0.38);
+  border-radius: 16rpx;
+  background: radial-gradient(circle at 62% 58%,
+    rgba(223, 88, 46, 0.20) 0%, rgba(223, 88, 46, 0.06) 58%, rgba(223, 88, 46, 0) 72%);
+}
+
+/* 卡片 */
+.card {
+  margin-top: 20rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(36, 39, 43, 0.04);
+  border-radius: 20rpx;
+  padding: 28rpx;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+.card-title { font-size: 30rpx; color: #24272b; font-weight: 600; }
+.card-sub { font-size: 22rpx; color: #9aa1ab; }
+
+.big-row { display: flex; align-items: center; justify-content: space-around; }
+.big-item { flex: 1; text-align: center; }
+.big-label { font-size: 24rpx; color: #6b7280; }
+.big-time {
+  font-size: 62rpx;
+  color: #24272b;
+  font-weight: 600;
+  margin-top: 8rpx;
+  line-height: 1.1;
+}
+.big-sep {
+  width: 1rpx;
+  height: 90rpx;
+  background: #eceef0;
+}
+.daylen {
+  text-align: center;
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 14rpx;
+}
+
+/* 时间轴：横轴只表达光线由暗到亮再转暗，文字仅保留日出与日落两个标记。
+   早/昏侧的密集时刻交给下方列表，避免窄屏下标签互相重叠。 */
+.ramp {
+  position: relative;
+  height: 150rpx;
+  margin-top: 34rpx;
+}
+.ramp-bar {
+  position: absolute;
+  top: 56rpx;
+  left: 0;
+  right: 0;
+  height: 14rpx;
+  border-radius: 7rpx;
+  box-shadow: inset 0 0 0 1rpx rgba(36, 39, 43, 0.08);
+}
+.ramp-mark {
+  position: absolute;
+  top: 0;
+  width: 96rpx;
+  margin-left: -48rpx;
+  text-align: center;
+}
+.ramp-stem {
+  width: 2rpx;
+  height: 46rpx;
+  background: rgba(36, 39, 43, 0.22);
+  margin: 0 auto;
+}
+.ramp-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #df582e;
+  margin: 4rpx auto 0;
+}
+.ramp-time {
+  font-size: 22rpx;
+  color: #24272b;
+  margin-top: 6rpx;
+}
+.ramp-label {
+  font-size: 20rpx;
+  color: #6b7280;
+}
+/* 贴近两端时内收，避免标记文字被裁掉 */
+.ramp-mark.left { margin-left: -6rpx; width: 88rpx; text-align: left; }
+.ramp-mark.left .ramp-stem,
+.ramp-mark.left .ramp-dot { margin-left: 12rpx; }
+.ramp-mark.left .ramp-time,
+.ramp-mark.left .ramp-label { text-align: left; }
+.ramp-mark.right { margin-left: -82rpx; width: 88rpx; text-align: right; }
+.ramp-mark.right .ramp-stem,
+.ramp-mark.right .ramp-dot { margin-right: 12rpx; }
+.ramp-mark.right .ramp-time,
+.ramp-mark.right .ramp-label { text-align: right; }
+.ramp-now {
+  position: absolute;
+  top: 44rpx;
+  width: 0;
+}
+.ramp-now-head {
+  width: 2rpx;
+  height: 38rpx;
+  background: #df582e;
+  opacity: 0.85;
+  margin: 0 auto;
+}
+.ramp-polar {
+  margin-top: 30rpx;
+  padding: 22rpx 20rpx;
+  background: #fff4ec;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #a4531f;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ===== 今日关键时刻 =====
+   早/晚两列。原型是十行单列，从天微亮读到天全黑要滚一屏半，用户明确指出太冗长。
+   分界在正午（早晨黄金时刻和傍晚黄金时刻之间那段空白），两列各五行，高度减半。
+   再走回单列或左右两栏的「上升对下落」对称排法都不行：那样眼睛要来回跳，
+   而现在每一列自己就是一条从上到下的小时间线。
+   名字一律用人话，太阳高度角下沉成灰色次要行。 */
+.km-cols { display: flex; gap: 22rpx; padding-top: 2rpx; }
+.km-col { flex: 1; min-width: 0; }
+.km-col + .km-col { border-left: 1rpx solid #eef0f2; padding-left: 22rpx; }
+.km-col-head {
+  font-size: 21rpx;
+  color: #9aa1ab;
+  letter-spacing: 3rpx;
+  padding-bottom: 10rpx;
+  margin-bottom: 2rpx;
+  border-bottom: 1rpx solid #eef0f2;
+}
+.km-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f6f7f8;
+}
+.km-row:last-child { border-bottom: none; }
+/* 圆点颜色取自曲线图的五档底色（chart.BAND_COLOR），只有日出/日落用页面强调色。
+   列表和上面的图说的是同一件事，所以颜色必须同源。 */
+.km-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin: 9rpx 12rpx 0 0;
+  box-shadow: 0 0 0 3rpx rgba(36, 39, 43, 0.05);
+}
+.km-body { flex: 1; min-width: 0; }
+/* 名称与时刻同一行：列宽只有 ~300rpx，拆成两行每格就变成三行，又长回去了。
+   时刻 nowrap ——「05:37–05:46」这种区间一旦折行，整列就散了。 */
+.km-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+.km-name {
+  font-size: 25rpx;
+  color: #24272b;
+  line-height: 1.3;
+  min-width: 0;
+}
+.km-time {
+  font-size: 24rpx;
+  color: #24272b;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.km-plain {
+  display: block;
+  font-size: 19rpx;
+  color: #9aa1ab;
+  margin-top: 2rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 今日与昨日对比 =====
+   两条白昼带并排，再给日出/日落两个差值。
+   白昼时长本身两条都写着，用户真正想知道的是「又短了一点还是又长了一点」。
+   今日用品牌暖色，昨日用中性灰：这里是同一个太阳的两次读数，
+   不该引入第二种色相——太阳相关的图一律暖色，一条蓝都不许。 */
+.cmp-cols { display: flex; }
+.cmp-col {
+  flex: 1;
+  min-width: 0;
+  padding: 20rpx 22rpx 22rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid transparent;
+}
+.cmp-col + .cmp-col { margin-left: 20rpx; }
+.cmp-col.today { background: #fff6ef; border-color: rgba(223, 88, 46, 0.16); }
+.cmp-col.yesterday { background: #f7f9fa; border-color: #eceff2; }
+.cmp-k { font-size: 21rpx; color: #6b7280; }
+.cmp-v { font-size: 30rpx; color: #24272b; font-weight: 600; margin-top: 8rpx; }
+/* 24 小时等比的白昼带。两端的百分比（start/rest）由 js 算好直接给，
+   wxml 里不再做算术——预览和真机才不会对不上。 */
+.cmp-track {
+  position: relative;
+  height: 14rpx;
+  margin-top: 22rpx;
+  border-radius: 7rpx;
+  background: rgba(36, 39, 43, 0.07);
+}
+.cmp-seg { position: absolute; top: 0; bottom: 0; border-radius: 7rpx; }
+.cmp-col.today .cmp-seg { background: linear-gradient(90deg, #ffc266 0%, #df582e 50%, #c2491d 100%); }
+.cmp-col.yesterday .cmp-seg { background: linear-gradient(90deg, #e3e6ea 0%, #b9bfc7 50%, #98a0aa 100%); }
+/* 日出日落两个端点。贴边时也得按自己的中点对齐，所以用负 margin 而不是把 left 减半——
+   百分比 left 再叠加 transform，0% 那一端会歪到轨道外去。 */
+.cmp-dot {
+  position: absolute;
+  top: 50%;
+  width: 14rpx;
+  height: 14rpx;
+  margin: -7rpx 0 0 -7rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2rpx solid #df582e;
+  box-sizing: border-box;
+}
+.cmp-col.yesterday .cmp-dot { border-color: #8c949f; }
+.cmp-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  color: #6b7280;
+}
+.cmp-rows {
+  margin-top: 24rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #eef0f2;
+}
+.cmp-r { display: flex; align-items: center; padding: 12rpx 0; }
+.cmp-flag {
+  width: 6rpx;
+  height: 26rpx;
+  border-radius: 3rpx;
+  background: #df582e;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+.cmp-r-k { width: 88rpx; flex-shrink: 0; font-size: 24rpx; color: #6b7280; }
+.cmp-r-v { font-size: 28rpx; color: #24272b; font-weight: 600; }
+.cmp-r-y { font-size: 21rpx; color: #9aa1ab; margin-left: auto; }
+/* 变晚用暖橙、变早用冷蓝。这和图上配色是两回事：这里标的不是太阳的颜色，
+   而是「时间往哪边走」，冷色表示提前才有直觉。 */
+.cmp-r-d {
+  margin-left: 16rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  white-space: nowrap;
+}
+.cmp-r-d.later { background: #fff0e6; color: #c2491d; }
+.cmp-r-d.earlier { background: #eaf1fb; color: #3b6ea5; }
+.cmp-r-d.same { background: #f2f4f6; color: #6b7280; }
+
+/* 曲线图卡片 */
+.arc-card {
+  margin-top: 26rpx;
+  padding: 18rpx 16rpx 12rpx;
+  background: #f7f9fa;
+  border-radius: 16rpx;
+  border: 1rpx solid #eceff2;
+}
+.arc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+.arc-title { font-size: 24rpx; color: #24272b; }
+.t-sun { color: #d9601f; }
+.arc-sub { font-size: 20rpx; color: #9aa1ab; }
+/* 放大窗口的小标题。窗口只有 2~3 小时，图矮一点才不至于太瘦长 */
+
+/* 卡片标题旁的小图标（Tabler Icons, MIT）。
+   background-image 里的 currentColor 不继承，描边色是烧进 SVG 的，
+   由 tests/sky/build_icons.js 生成。 */
+.card-title-wrap { display: flex; align-items: center; }
+.card-ic {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.85;
+}
+.arc-img { width: 100%; height: 280rpx; display: block; }
+.arc-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 10rpx;
+}
+.lg { display: flex; align-items: center; font-size: 21rpx; color: #6b7280; }
+.lg-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  border: 1rpx solid rgba(36, 39, 43, 0.22);
+  box-sizing: border-box;
+}
+.lg-dot.sun-dot { background: #ffc266; }
+
+/* 背景天光色块的图例。五档一行排完。 */
+.tw-legend {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6rpx;
+}
+.tw { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.tw-chip {
+  width: 100%;
+  height: 12rpx;
+  border-radius: 4rpx;
+}
+.tw-name {
+  font-size: 20rpx;
+  color: #6b7280;
+  margin-top: 6rpx;
+  white-space: nowrap;
+}
+
+.dark-note {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  background: #f2f5fa;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+/* 月亮 */
+.moon-main { display: flex; align-items: flex-start; }
+.moon-ball { flex-shrink: 0; width: 200rpx; margin-right: 24rpx; }
+
+/* 月相球体。
+   底图是 NASA LRO 拍的真实月面（正射投影，见 assets/moon/build_texture.py），
+   不再手画月海。明暗仍由真实照亮率驱动：晨昏线是一个被横向压扁的圆，
+   压扁比例 = |2k−1|，k 是照亮率——这正是正射投影下晨昏线的几何。
+   月面本身是实物，深浅不跟着页面主题走：白天的月亮本来就是暗的。 */
+.moon-ring {
+  position: relative;
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+  background: #0d1220;
+  box-shadow: 0 6rpx 18rpx rgba(36, 39, 43, 0.20);
+}
+.moon-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 暗面遮罩：半透明深灰，不是纯黑。
+   纯黑看着像个月球上挖了个洞，月面纹理一点都透不出来。
+   深灰 + 80% 不透明 → 约五分之一的 LRO 纹理透上来，是「地球照」的观感。
+   遮罩亮度是量出来的，不是估的：贴图圆内 luma min 92 / mean 146 / max 227，
+   0.80 × 58 + 0.20 × 227 ≈ 92，合成后暗面落在 46~92，亮面 105~227，
+   中间留得出台阶，真机像素校验（阈值 96）才分得清哪边是亮的。
+   调亮或调透明之前先重算这两个数，别凭感觉。 */
+.moon-dark {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(54, 58, 68, 0.80);
+}
+.moon-dark-fill { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(54, 58, 68, 0.80); }
+
+/* 受亮的半盘：overflow 把亮纹理裁在这半边 */
+.moon-half {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+.moon-half.r { left: 50%; }
+.moon-half.l { left: 0; }
+/* 纹理坐标系要对齐整盘，所以套一层整盘宽的容器 */
+.moon-tex { position: absolute; top: 0; height: 100%; width: 200%; }
+.moon-tex.in-l { left: 0; }
+.moon-tex.in-r { left: -100%; }
+
+/* 晨昏线。元素本身是整盘大的圆，scaleX 压扁成椭圆，
+   内层纹理反向缩放回原状——这样纹理不会跟着变形。
+   裁在半边容器里：椭圆的另一半落在暗面上，重复画一遍会把暗面越描越黑。 */
+.moon-clip {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+.moon-clip.r { left: 50%; }
+.moon-clip.l { left: 0; }
+/* 椭圆要和整盘对齐：两个半边容器里各差一个身位 */
+.moon-clip.r .moon-ellipse { left: -100%; }
+.moon-clip.l .moon-ellipse { left: 0; }
+.moon-ellipse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  transform-origin: center;
+}
+.moon-ellipse-img { transform-origin: center; }
+
+.moon-rim {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 50%;
+  border: 1rpx solid rgba(36, 39, 43, 0.12);
+}
+.moon-badge {
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.moon-next {
+  display: flex;
+  margin-top: 22rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #f1f3f4;
+}
+.mn-item { flex: 1; min-width: 0; }
+.mn-item + .mn-item { margin-left: 20rpx; }
+.mn-k { font-size: 21rpx; color: #9aa1ab; }
+.mn-d {
+  font-size: 30rpx;
+  color: #24272b;
+  font-weight: 600;
+  margin-top: 6rpx;
+}
+.mn-t { font-size: 20rpx; color: #6b7280; margin-top: 2rpx; }
+
+.moon-side { flex: 1; }
+.moon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0;
+}
+.moon-k { font-size: 24rpx; color: #6b7280; }
+.moon-v { font-size: 28rpx; color: #24272b; }
+/* 地平线状态条。**在卡内最上面**（卡头之下、月面盘之上），
+   不在卡底——卡底压着 moon-foot 角花的状态条会把那圈月亮盖掉。
+   margin-top:0 + margin-bottom:22rpx：它从「卡底往下挂」变成
+   「卡头往下推」，间距跟着换到下边。 */
+.moon-state {
+  margin-top: 0;
+  margin-bottom: 22rpx;
+  padding: 14rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+}
+.moon-state.up { background: #e9f6ee; color: #1f7a55; }
+.moon-state.down { background: #f2f4f6; color: #6b7280; }
+
+/* 页脚 */
+.foot { margin-top: 40rpx; padding: 0 8rpx; }
+.foot-note { font-size: 22rpx; color: #9aa1ab; line-height: 1.7; }
+.foot-clear {
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: #9aa1ab;
+  text-align: center;
+  padding: 16rpx;
+}
+
+/* .meteor-card / .nlc-card 沿用 .card 的底色与边距，这里只做分区标记。
+   overflow:hidden 是必须的——底部角花贴到卡片下缘会被卡片的圆角裁出一条
+   干净的边；不给的话角花那个方角会戳在圆角外面（角花自带留白、不留白都过不去）。 */
+/* position:relative + z-index:0 是 .card-foot 的定位上下文**兼**层叠上下文：
+   没有定位上下文 absolute 的「卡底」会按更外层的定位祖先算，整条带子贴错位置。
+   z-index:0 让这张卡自成一层，于是角花可以用 z-index:-1 沉到卡内正文之下——
+   文字压在它上面仍然可读。**别改成给正文逐个加 z-index:1**：
+   那种写法要靠 `> view` 这种标签选择器，而预览页里同一段是 <div>，两边对不上，
+   校验会在真机通过、在预览里失效。 */
+.moon-card, .meteor-card, .nlc-card { min-width: 0; overflow: hidden; position: relative; z-index: 0; }
+
+/* ===== 两块卡的角标与角花 =====
+   四张贴图都是**白底、且主体本身是近白云**（最亮点 min(r,g,b)=249、背景 250+，
+   只差 1 级），抠必然把云顶白高光掏成半透明，所以一张都没抠。
+   它们全都落在 .card 上，而 .card 底色就是 #ffffff——白底等于天然透明。
+   代价是贴图的方形白底不能越出卡片：角标在卡头里、角花由 overflow 裁，两边都关住了。 */
+
+/* 卡头右上角：标题 | 副标题 + 角标。角标 108rpx，「不用太大」——
+   它只是块招牌，别跟标题抢。 */
+.head-right { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; }
+.badge-img { flex: 0 0 auto; width: 108rpx; height: 108rpx; display: block; }
+
+/* 卡底通栏角花。**必须 absolute、必须 left/right 顶满、必须 z-index 为负**：
+   - 用文档流的话它会自己占高，把整张卡拉高一大截（用户原话：「不要像现在
+     单独拉高整个模块」）。absolute 让它不参与排版，卡片高度只由文字决定。
+   - left/right:0 + bottom:0 是「完整从左到右覆盖整个底部」——铺满卡片内沿，
+     不留白边、不错位。
+   - z-index:-1 让它沉到卡内正文之下（.moon-card/.meteor-card/.nlc-card 已自成
+     层叠上下文），文字压在它上面仍然可读；pointer-events:none 保证不挡点击。
+
+   透明度：三张各不相同，**别照抄**——
+     meteor/nlc 是白底图，主体本身浅，0.5 就够；
+     moon-foot **自带 alpha** 且实心区有近黑（min(r,g,b)=9，月亮盘那圈），
+     0.5 时「下一次新月 / 10月10日」那行灰字实测对比度只剩 1.35~1.47，基本读不出来，
+     所以压到 0.28。**改这个值前先量对比度，别凭感觉。** */
+.card-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.foot-img { display: block; width: 100%; opacity: 0.5; }
+.moon-card .foot-img { opacity: 0.28; }
+
+/* ===== 流星雨 =====
+   纯文字卡。每场一块：名字 + 极大日、三个条件标签、一行估算流量、一句人话。 */
+.meteor { padding: 18rpx 0; border-bottom: 1rpx solid #f1f3f4; }
+.meteor:first-of-type { padding-top: 4rpx; }
+.meteor-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.meteor-name { font-size: 28rpx; color: #24272b; font-weight: 600; }
+.meteor-when { font-size: 22rpx; color: #6b7280; }
+/* 辐射点在地平线下、这场基本看不到：整块压暗，但不隐藏——
+   「接下来还有什么」本身也是信息。 */
+.meteor .dim, .meteor-cond .dim { opacity: 0.5; }
+.meteor-cond { display: flex; flex-wrap: wrap; margin-top: 10rpx; }
+.meteor-tag {
+  font-size: 20rpx;
+  color: #6b7280;
+  background: #f4f7fa;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  margin: 0 10rpx 8rpx 0;
+}
+.meteor-rate {
+  font-size: 25rpx;
+  color: #d9601f;
+  font-weight: 600;
+  margin-top: 4rpx;
+}
+.meteor-note { font-size: 22rpx; color: #9aa1ab; line-height: 1.65; margin-top: 6rpx; }
+
+/* ===== 火烧云（夜光云）===== */
+.nlc-verdict { padding: 4rpx 0 14rpx; }
+.nlc-title { font-size: 30rpx; font-weight: 600; }
+/* 三档语气靠颜色区分，不靠文案长度。good 才给暖色，weak 灰，no 直接说条件不满足。 */
+.nlc-good .nlc-title { color: #d9601f; }
+.nlc-weak .nlc-title { color: #6b7280; }
+.nlc-no .nlc-title { color: #9aa1ab; }
+.nlc-sub { display: block; font-size: 22rpx; color: #9aa1ab; margin-top: 8rpx; }
+.nlc-rows { border-top: 1rpx solid #f1f3f4; padding-top: 6rpx; }
+.nlc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10rpx 0;
+}
+.nlc-k { font-size: 23rpx; color: #9aa1ab; flex-shrink: 0; }
+.nlc-v {
+  font-size: 24rpx;
+  color: #24272b;
+  text-align: right;
+  margin-left: 20rpx;
+}
+.nlc-note {
+  font-size: 19rpx;
+  color: #9aa1ab;
+  line-height: 1.6;
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid #f1f3f4;
+}
+
+/* 云量未获取时压暗一档：它是缺数据，不是「没有云」——两者含义完全不同，
+   压暗是为了让它不抢注意力，但绝不能隐藏。 */
+.nlc-v.dim { color: #b6bcc4; }
+
+/* 数据来源署名：Open-Meteo 是 CC BY 4.0，署名是许可要求不是可选项。 */
+.nlc-src { display: block; margin-top: 6rpx; }
+
+/* 深色适配见 ./index-wxa-auto-dark.wxss；这个 @import 必须在最后一行。 */
+@import "./index-wxa-auto-dark.wxss";

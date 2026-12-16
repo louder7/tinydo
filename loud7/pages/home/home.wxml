@@ -1,0 +1,33 @@
+<view class="home">
+  <view class="hero">
+    <view class="hero-halo"></view>
+    <view class="hero-copy">
+      <view class="eyebrow">生活里的小帮手</view>
+      <view class="brand-name">TinyDo<text class="brand-dot">·</text></view>
+      <view class="slogan">这点小事，一下就好。</view>
+    </view>
+    <view class="art hero-art"><image class="art-sheet mascot" src="/assets/home/lifestyle-clay.png" mode="widthFix" /></view>
+    <view class="spark spark-one">✦</view><view class="spark spark-two">✧</view>
+  </view>
+
+  <view class="tools">
+    <view class="section-row"><view class="section-title">我现在要……</view><view class="section-note">需要的时候，刚好有用</view></view>
+    <navigator class="tool travel" url="/ezaa/pages/trips/trips" hover-class="tool-pressed" aria-label="旅行分账，多人旅行一次算清">
+      <view class="tool-copy"><view class="tool-name">旅行分账</view><view class="tool-desc"><view>多人旅行，账目一起记。</view><view>谁该给谁，一次算清。</view></view></view><view class="tool-action"><text>A 一下</text><view class="arrow">→</view></view>
+      <view class="art tool-art"><image class="card-art" src="/assets/home/travel-case.png" mode="widthFix" /></view>
+    </navigator>
+    <navigator class="tool mahjong" url="/mahjong/pages/index/index" hover-class="tool-pressed" aria-label="捉鸡计分，专心打牌，输赢交给它算">
+      <view class="tool-copy"><view class="tool-name">捉鸡计分</view><view class="tool-desc"><view>专心打牌，</view><view>输赢交给它算。</view></view></view><view class="tool-action"><text>搓一下</text><view class="arrow">→</view></view>
+      <view class="art tool-art"><image class="card-art" src="/assets/home/mahjong-tile.png" mode="widthFix" /></view>
+    </navigator>
+    <navigator class="tool food" url="/food/pages/history/history" hover-class="tool-pressed" aria-label="卡路里记录，搜食物记下当餐热量">
+      <view class="tool-copy"><view class="tool-name">卡路里记录</view><view class="tool-desc"><view>搜到菜就填上重量，</view><view>热量马上算出来。</view></view></view><view class="tool-action"><text>燃一下</text><view class="arrow">→</view></view>
+      <view class="art tool-art"><image class="card-art" src="/assets/home/food-bowl.png" mode="widthFix" /></view>
+    </navigator>
+    <navigator class="tool sky" url="/sky/pages/index/index" hover-class="tool-pressed" aria-label="天象海况，出门前看看天色和潮汐时间">
+      <view class="tool-copy"><view class="tool-name">天象 · 海况</view><view class="tool-desc"><view>天什么时候暗下来，</view><view>潮水什么时候涨。</view></view></view><view class="tool-action"><text>观一下</text><view class="arrow">→</view></view>
+      <view class="art tool-art"><image class="card-art" src="/assets/home/sky-sea.png" mode="widthFix" /></view>
+    </navigator>
+    <view class="more"><text class="more-star">✧</text> 每个工具都简单，刚好够用。</view>
+  </view>
+</view>

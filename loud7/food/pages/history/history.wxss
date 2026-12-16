@@ -1,0 +1,201 @@
+.page { padding: 24rpx 24rpx 60rpx; background: #fffaf3; min-height: 100vh; }
+
+.loading { text-align: center; color: #9a8f82; padding: 80rpx 0; }
+
+.today-card {
+  position: relative;/* 右上角装饰的定位上下文 */
+  background: linear-gradient(135deg, #ff8a4c 0%, #df582e 100%);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  color: #fff;
+  box-shadow: 0 12rpx 30rpx rgba(223, 88, 46, 0.25);
+}
+/* 右上角的沙拉碗装饰。不加不透明度就是原样——它在白底卡片上是一块
+   纯白矩形，必须靠 build_art.py 抠白抠掉，四角才不是方的。 */
+.today-bowl {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  width: 148rpx;
+  height: 130rpx;
+  pointer-events: none;   /* 别挡住下面 .today-target 的点击 */
+}
+.today-top { display: flex; align-items: center; }
+.ring { width: 200rpx; height: 200rpx; flex-shrink: 0; }
+/* 右侧那栏要给装饰让出位置，否则「今日已记录」会跟沙拉碗压在一起。 */
+.today-side { flex: 1; padding-left: 28rpx; padding-right: 150rpx; }
+.today-label { font-size: 24rpx; opacity: 0.9; }
+.today-remain { display: flex; align-items: baseline; margin-top: 8rpx; }
+.remain-state { font-size: 24rpx; opacity: 0.92; margin-right: 8rpx; }
+.remain-num { font-size: 48rpx; font-weight: 700; line-height: 1; }
+.remain-unit { font-size: 22rpx; opacity: 0.9; margin-left: 6rpx; }
+.today-target {
+  display: inline-block; margin-top: 16rpx;
+  font-size: 24rpx; color: #fff; opacity: 0.95;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 8rpx 18rpx; border-radius: 24rpx;
+}
+
+.macros { display: flex; margin-top: 24rpx; }
+.macro { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.m-val { font-size: 30rpx; font-weight: 600; }
+.m-name { font-size: 22rpx; opacity: 0.85; margin-top: 4rpx; }
+
+.share-btn {
+  margin-top: 26rpx;
+  background: #fff; color: #df582e;
+  font-size: 28rpx; font-weight: 600;
+  border-radius: 40rpx; line-height: 2.4;
+}
+
+.group { margin-top: 32rpx; }
+.group-title {
+  font-size: 28rpx; font-weight: 600; color: #5a4a3a;
+  padding-left: 8rpx; margin-bottom: 14rpx;
+  border-left: 6rpx solid #df582e;
+}
+.meal-card {
+  position: relative;
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.meal-head { display: flex; justify-content: space-between; align-items: baseline; }
+.meal-time { font-size: 26rpx; color: #5a4a3a; font-weight: 500; }
+.meal-tag { font-size: 26rpx; color: #5a4a3a; font-weight: 500; }
+.meal-kcal { font-size: 30rpx; color: #df582e; font-weight: 700; }
+.meal-foods { font-size: 24rpx; color: #9a8f82; margin-top: 8rpx; }
+/* 删除不再绝对定位悬在卡片右下角（会和底部按钮一起显得偏），改成规规矩矩占一行 */
+.meal-del {
+  display: block; text-align: right;
+  font-size: 22rpx; color: #b0a89e; padding: 10rpx 0 0;
+}
+.meal-card.sub { padding-bottom: 20rpx; }
+
+.history-block { margin-top: 40rpx; }
+.history-title {
+  font-size: 28rpx; font-weight: 600; color: #5a4a3a;
+  padding-left: 8rpx; margin-bottom: 14rpx;
+  border-left: 6rpx solid #cbb89c;
+}
+.day { margin-bottom: 20rpx; }
+.day-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 8rpx 8rpx; font-size: 24rpx; color: #8a7f72;
+}
+.day-date { font-weight: 500; }
+.day-kcal { color: #b06a3f; }
+
+/* 空态在记一餐面板之上（面板已上移），所以下边距收紧，别把两者拉得太开 */
+.empty { text-align: center; padding: 80rpx 40rpx 8rpx; }
+.empty-title { font-size: 32rpx; color: #5a4a3a; font-weight: 600; }
+.empty-sub { font-size: 26rpx; color: #9a8f82; margin-top: 12rpx; }
+
+/* 记一餐按钮：不再固定底部，放内容流里（今日汇总卡之后 / 空状态引导下方），居中通栏 */
+.fab-row {
+  display: flex; justify-content: center;
+  margin: 28rpx 8rpx 0;
+}
+.fab {
+  flex: 1; max-width: 540rpx; text-align: center;
+  font-size: 30rpx; font-weight: 600;
+  padding: 26rpx 30rpx; border-radius: 48rpx;
+}
+.fab.primary { background: #df582e; color: #fff; box-shadow: 0 10rpx 28rpx rgba(223, 88, 46, 0.35); }
+
+.view-date { display: flex; align-items: baseline; justify-content: space-between; padding: 0 8rpx 18rpx; }
+/* 左边「今天 / 回看这一天」要能撑开，把右侧的「回到今天 ›」顶到右缘。
+   之前这个类在 WXML 里用了但 WXSS 没定义（小程序不报错，只静默失效）。 */
+.vd-left { display: flex; align-items: baseline; min-width: 0; }
+.vd-label { font-size: 30rpx; font-weight: 600; color: #5a4a3a; }
+.vd-sub { font-size: 23rpx; color: #9a8f82; margin-left: 14rpx; }
+.vd-back { font-size: 25rpx; color: #df582e; font-weight: 600; }
+.day-head { border-bottom: 2rpx solid #f4ede5; }
+
+/* 离屏海报画布：移出视口但保留节点（不可 display:none，否则拿不到 node） */
+.poster-canvas {
+  position: fixed;
+  left: -9999rpx;
+  top: 0;
+  width: 300px;
+  height: 400px;
+}
+
+/* ===== 记一餐面板（搜索 + 清单 + 餐别 + 日期 + 保存，常驻本页）===== */
+/* 面板已上移到汇总卡下方：它紧跟在 .today-card 之后，所以这里的 margin-top
+   不用跟着上移而加大。 */
+.add-panel { margin-top: 24rpx; }
+
+/* 搜营养库 = 通往二级页（pick）的入口。两行：主文案 + 「哪一餐 · 记到哪天」摘要。
+   日期与餐别的控件在二级页，这里只回显，让人知道进去会记到哪天。 */
+.search-bar {
+  display: flex; align-items: center;
+  background: #fff; border-radius: 24rpx;
+  padding: 24rpx 28rpx;
+  border: 3rpx solid #efc9b3;
+  box-shadow: 0 8rpx 22rpx rgba(223, 88, 46, 0.12);
+}
+.search-copy { flex: 1; min-width: 0; }
+.search-lead { font-size: 28rpx; color: #34302d; }
+.search-meta { font-size: 22rpx; color: #a2927f; margin-top: 8rpx; }
+
+/* 放大镜：纯 CSS 画的圆环 + 手柄。不引图片——food 是分包，每 KB 都要算，
+   而且一个 20rpx 的图标走图片反而多一次解码。 */
+.search-go { position: relative; width: 40rpx; height: 40rpx; flex: none; margin-left: 18rpx; }
+.glass-ring {
+  position: absolute; left: 0; top: 0;
+  width: 26rpx; height: 26rpx;
+  border: 4rpx solid #df582e;
+  border-radius: 50%;
+}
+.glass-handle {
+  position: absolute; right: 2rpx; bottom: 4rpx;
+  width: 15rpx; height: 4rpx;
+  background: #df582e;
+  border-radius: 2rpx;
+  transform: rotate(45deg);
+}
+
+/* 搜索框下面这行：左边告诉人库里有多大（先搜更划算），
+   右边才是手动填——它必须是「次要入口」，不然用户会跳过搜索直奔它。 */
+.search-hint {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14rpx 8rpx 0;
+}
+.sh-hint { font-size: 22rpx; color: #b0a89e; }
+.sh-manual { font-size: 23rpx; color: #b06a3f; }
+
+.panel { background: #fff; border-radius: 20rpx; padding: 10rpx 24rpx; margin-top: 20rpx; box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04); }
+.panel-title { display: block; font-size: 24rpx; color: #9a8f82; padding: 16rpx 0 6rpx; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; padding: 16rpx 0 6rpx; }
+.panel-sum { font-size: 24rpx; color: #df582e; font-weight: 600; }
+
+.item { padding: 20rpx 0; border-bottom: 2rpx solid #f4ede5; }
+.item:last-child { border-bottom: none; }
+.item-top { display: flex; align-items: center; justify-content: space-between; }
+.item-name { font-size: 29rpx; font-weight: 600; color: #34302d; }
+.item-del { font-size: 23rpx; color: #b1a092; padding: 4rpx 14rpx; border: 2rpx solid #efe6db; border-radius: 12rpx; }
+.item-row { display: flex; align-items: center; gap: 18rpx; margin-top: 14rpx; }
+.weight, .kcal { font-size: 25rpx; color: #948779; }
+.win, .kin { display: inline-block; width: 120rpx; text-align: center; border-bottom: 2rpx solid #df582e; font-size: 28rpx; color: #34302d; }
+.win.bad, .kin.bad { border-bottom-color: #c0392b; color: #c0392b; }
+.item-kcal { font-size: 27rpx; font-weight: 600; color: #df582e; margin-left: auto; }
+.item-flag { font-size: 20rpx; color: #c0392b; }
+.item-err { margin-top: 10rpx; font-size: 21rpx; color: #c0392b; }
+
+/* 搜索结果候选（.hit*）与餐别（.mealtype/.mt）、日期（.datepick*）已搬到二级页
+   food/pages/pick，这里不再有对应节点——留着是死代码，且会让"改哪个文件"变得不确定。 */
+
+/* 保存：用户要求去掉高亮，整颗按钮降为低调样式（描边 + 白底）。
+   原来橙底白字 + 橙色发光阴影，在这一页比「再加一样」入口还抢眼，
+   而它是这一页最后一步、不是第一步。 */
+.panel-save { margin-top: 26rpx; }
+.btn { text-align: center; padding: 24rpx 0; border-radius: 44rpx; font-size: 28rpx; font-weight: 600; }
+.btn.primary { background: #fff; color: #b06a3f; border: 2rpx solid #e8c9b4; }
+.btn.primary.busy { opacity: 0.6; }
+.add-tip { margin-top: 14rpx; font-size: 21rpx; color: #b0a89e; text-align: center; line-height: 1.6; }
+
+/* 深色适配见 ./history-wxa-auto-dark.wxss；这个 @import 必须在最后一行。 */
+@import "./history-wxa-auto-dark.wxss";

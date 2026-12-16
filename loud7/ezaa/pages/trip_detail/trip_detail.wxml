@@ -1,0 +1,51 @@
+<view class="page trip-page">
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+
+  <block wx:elif="{{trip}}">
+    <view class="trip-hero {{coverPath ? '' : 'no-cover'}}">
+      <image wx:if="{{coverPath}}" class="hero-cover" src="{{coverPath}}" mode="widthFix" />
+      <view wx:else class="hero-placeholder"></view>
+      <view class="hero-overlay">
+        <view wx:if="{{status}}" class="hero-status status-{{status.key}}">{{status.emoji}} {{status.text}}</view>
+        <view class="hero-name">{{trip.name}}</view>
+        <view wx:if="{{metaLine}}" class="hero-meta">{{metaLine}}</view>
+      </view>
+      <view wx:if="{{canEdit && mediaEnabled}}" class="cover-edit" bindtap="chooseCover">{{savingCover ? '保存中…' : (coverPath ? '更换封面' : '添加封面')}}</view>
+    </view>
+
+    <view class="menu-grid">
+      <view class="menu-tile" hover-class="tile-press" hover-stay-time="80" bindtap="openMembers" role="button" aria-label="成员">
+        <view class="tile-title">成员</view>
+        <view class="tile-avatars">
+          <view wx:for="{{avatars}}" wx:key="id" class="tile-avatar">{{item.text}}</view>
+        </view>
+        <view class="tile-count-row"><text class="tile-count">{{memberCountText}}</text><text>人在这里</text></view>
+      </view>
+      <view class="menu-tile" hover-class="tile-press" hover-stay-time="80" bindtap="openBills" role="button" aria-label="账单">
+        <view class="tile-title">账单</view>
+        <view wx:if="{{spendText}}" class="tile-bignum">{{spendText}}</view>
+        <view wx:if="{{latestBill}}" class="tile-line"><text class="tile-strong">{{latestBill.text}}</text><text class="tile-amount">{{latestBill.amount}}</text></view>
+        <view wx:if="{{billCount}}" class="tile-sub">共 {{billCountText}} 笔 · 点开记账</view>
+        <view wx:else class="tile-sub">还没有账单 · 点开记账</view>
+      </view>
+      <view class="menu-tile" hover-class="tile-press" hover-stay-time="80" bindtap="openItinerary" role="button" aria-label="行程">
+        <view class="tile-title">行程</view>
+        <view wx:if="{{nextStop}}" class="tile-line"><text class="tile-strong">{{nextStop.text}}</text></view>
+        <view wx:else class="tile-sub">还没有安排</view>
+        <view class="tile-sub">最近要去的地方</view>
+      </view>
+      <view class="menu-tile" hover-class="tile-press" hover-stay-time="80" bindtap="goSettlement" role="button" aria-label="结算">
+        <view class="tile-title">结算</view>
+        <view class="tile-sub">{{billCountText}} 笔账单待平</view>
+        <view class="tile-sub">谁该给谁多少钱，一键算清</view>
+      </view>
+    </view>
+
+    <!-- 陪伴插画：产品主给的白底 3D 素材（看地图的云），抠白压缩后挂在瓷贴网格下方。
+         **纯装饰**，所以 aria-hidden。`mode="widthFix"` 按原比例撑高，
+         宽度由 WXSS 里的 .trip-companion-art 定成 440rpx（成品正好 440px，2 倍密度）。 -->
+    <view class="trip-companion" aria-hidden="true">
+      <image class="trip-companion-art" src="/ezaa/assets/trip-guide.png" mode="widthFix" />
+    </view>
+  </block>
+</view>

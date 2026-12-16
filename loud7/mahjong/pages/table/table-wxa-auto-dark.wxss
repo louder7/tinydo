@@ -1,0 +1,26 @@
+/*
+页面级深色 · 牌桌页。
+@import "./table-wxa-auto-dark.wxss";  ← 必须落在 table.wxss 的**最后一行**。
+本页的 .felt / .rule-strip / .round-* 都走 var()，模块级那份已覆盖；
+这里只补牌桌自己硬编码的浅色。
+象牙座位（.seat）刻意不反白：座位是立在染布上的实体牌位，
+夜局里它本来就该比牌桌亮一档——这正好是深色模式要保留的层次。
+ */
+@media (prefers-color-scheme: dark) {
+    .seat-avatar { border-color: #2b303a; }
+    .seat-avatar-fallback { background: #2a303b; color: #c9d6ea; }
+    .seat-virtual-tag { border-color: #2b303a; }
+
+    .seat-empty-slot { background: rgba(0, 0, 0, 0.22); }
+
+    /* 撤销/人工两个角标原来是浅粉、浅米底，暗底上两块亮斑抢注意力 */
+    .tag-revoked { background: #3a1f1c; border-color: #6d3630; }
+    .tag-manual { background: #37300f; border-color: #6b5626; }
+
+    .chip-pot { background: rgba(8, 20, 40, 0.78); }
+
+    /* 桌心那条「零」的判断：原来浅色下用近白，暗底上要跟着提亮才读得清 */
+    .felt-center-net { color: #fff3e0; }
+
+    .felt-mountains { opacity: 0.4; }
+}

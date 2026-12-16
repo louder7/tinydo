@@ -1,0 +1,26 @@
+# 小事一下（TinyDo）仓库级忽略规则
+
+# OS metadata
+.DS_Store
+
+# WeChat / Node build artifacts
+node_modules/
+miniprogram_npm/
+
+# Auto-generated, machine-specific DevTools config
+project.private.config.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / IDE
+.idea/
+.vscode/
+
+# Local secrets (defensive; should never be committed)
+.env
+.env.local
+
+# Agent data (memory, not product code; privacy risk if committed)
+.workbuddy/

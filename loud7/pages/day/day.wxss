@@ -1,0 +1,17 @@
+@import "../../styles/tinydo.wxss";
+
+.day-head { display: flex; align-items: baseline; gap: 16rpx; margin: 8rpx 0 24rpx; }
+.day-date { font-size: 40rpx; font-weight: 700; color: #3f332a; }
+.day-week { font-size: 26rpx; color: #a8968a; }
+.notice { color: #bd6a38; margin-bottom: 16rpx; }
+.sync-warning { color: #bd6a38; margin-bottom: 16rpx; }
+.retry { color: #df582e; text-decoration: underline; }
+.activity { display: flex; gap: 20rpx; padding: 18rpx 0; }
+.activity + .activity { border-top: 1rpx solid #f2e8dd; }
+.activity-icon { background: #fff1dc; border-radius: 20rpx; font-size: 34rpx; padding: 12rpx; height: 46rpx; }
+.activity-copy { flex: 1; min-width: 0; }
+.activity-note { font-size: 26rpx; line-height: 1.6; margin: 6rpx 0; word-break: break-all; }
+.activity-arrow { color: #df582e; align-self: center; font-size: 32rpx; }
+.day-count { text-align: center; margin-top: 24rpx; color: #b1a092; }
+
+@import "./day-wxa-auto-dark.wxss";

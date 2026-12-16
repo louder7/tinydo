@@ -1,0 +1,20 @@
+/*
+页面级深色 · 捉鸡麻将首页。
+@import "./index-wxa-auto-dark.wxss";  ← 必须落在 index.wxss 的**最后一行**。
+本页绝大多数样式走 var()，模块级那份 mahjong/app-wxa-auto-dark.wxss 已经覆盖；
+这里只补首页自己硬编码的浅色（受邀横幅底、头像描边/兜底、头像角标环）。
+ */
+@media (prefers-color-scheme: dark) {
+    /* 受邀横幅原来是 #fffdf6 米白底 + 烫金描边，暗底上是一块白方块 */
+    .invite-card { background: #1e232c; border-color: #6b5626; }
+    .invite-wall { opacity: 0.4; }
+
+    /* 头像外环 / 编辑角标外环原来是纯白描边，暗底上等于一圈亮边 */
+    .avatar-img { border-color: #2b303a; }
+    .avatar-edit { border-color: #2b303a; }
+
+    /* 头像兜底（没设头像时的色块）：原来是米灰底 + 靛蓝字 */
+    .avatar-fallback { background: #2a303b; color: #c9d6ea; }
+
+    .hero-tiles { background: rgba(9, 22, 44, 0.34); }
+}

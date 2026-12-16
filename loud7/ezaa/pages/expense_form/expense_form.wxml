@@ -1,0 +1,62 @@
+<view class="page ledger-page">
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <block wx:else>
+    <view class="ledger-header">
+      <view class="ledger-trip">{{trip.name}}</view>
+      <view class="ledger-title">✍️ 记一笔</view>
+    </view>
+
+    <view class="kind-tabs">
+      <view wx:for="{{kinds}}" wx:key="id" class="kind-tab {{kindIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="onKindChange" role="button" aria-label="{{item.name}}">{{item.emoji}} {{item.name}}</view>
+    </view>
+
+    <view class="amount-section">
+      <view class="field-label">金额</view>
+      <view class="amount-line">
+        <input class="amount-input" type="digit" placeholder="0.00" value="{{amount}}" bindinput="onAmountInput" />
+        <picker class="currency-picker" mode="selector" range="{{currencyNames}}" value="{{currencyIndex}}" bindchange="onCurrencyChange">
+          <view class="currency-value">{{currencyNames[currencyIndex]}} <text class="chevron">⌄</text></view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="field-label">🏷️ 类型</view>
+      <view class="category-list">
+        <view wx:for="{{categories}}" wx:key="id" wx:if="{{showAllCategories || index < 5 || categoryIndex === index}}" class="category-chip {{categoryIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="onCategoryChange" role="button" aria-label="{{item.name}}">{{categoryEmoji[item.id]}} {{item.name}}</view>
+        <view wx:if="{{categories.length > 5}}" class="category-chip more-chip" bindtap="toggleCategories" role="button">{{showAllCategories ? '收起' : '更多'}}</view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <block wx:if="{{kind === 'expense'}}">
+        <view class="form-row"><view class="field-label">付款人</view><picker mode="selector" range="{{memberNames}}" value="{{payerIndex}}" data-field="payerIndex" bindchange="onMemberIndexChange"><view class="select-value">{{memberNames[payerIndex]}} <text class="chevron">›</text></view></picker></view>
+        <view class="field-label participants-label">参与人</view>
+        <view class="mode-toggle">
+          <view class="mode-chip {{participantsMode === 'all' ? 'selected' : ''}}" data-mode="all" bindtap="setParticipantsMode">全员</view>
+          <view class="mode-chip {{participantsMode === 'custom' ? 'selected' : ''}}" data-mode="custom" bindtap="setParticipantsMode">指定成员</view>
+        </view>
+        <checkbox-group wx:if="{{participantsMode === 'custom'}}" class="people-list" bindchange="onParticipantsChange"><label wx:for="{{members}}" wx:key="id" class="person-choice"><checkbox value="{{item.id}}" checked="{{item.participantChecked}}" color="#f06443" /><text>{{item.name}}</text></label></checkbox-group>
+      </block>
+      <block wx:elif="{{kind === 'income'}}">
+        <view class="form-row"><view class="field-label">收款人</view><picker mode="selector" range="{{memberNames}}" value="{{receiverIndex}}" data-field="receiverIndex" bindchange="onMemberIndexChange"><view class="select-value">{{memberNames[receiverIndex]}} <text class="chevron">›</text></view></picker></view>
+        <view class="field-label participants-label">收益归属人</view>
+        <view class="mode-toggle">
+          <view class="mode-chip {{beneficiariesMode === 'all' ? 'selected' : ''}}" data-mode="all" bindtap="setBeneficiariesMode">全员</view>
+          <view class="mode-chip {{beneficiariesMode === 'custom' ? 'selected' : ''}}" data-mode="custom" bindtap="setBeneficiariesMode">指定成员</view>
+        </view>
+        <checkbox-group wx:if="{{beneficiariesMode === 'custom'}}" class="people-list" bindchange="onBeneficiariesChange"><label wx:for="{{members}}" wx:key="id" class="person-choice"><checkbox value="{{item.id}}" checked="{{item.beneficiaryChecked}}" color="#f06443" /><text>{{item.name}}</text></label></checkbox-group>
+      </block>
+      <block wx:else>
+        <view class="form-row"><view class="field-label">转出人</view><picker mode="selector" range="{{memberNames}}" value="{{fromIndex}}" data-field="fromIndex" bindchange="onMemberIndexChange"><view class="select-value">{{memberNames[fromIndex]}} <text class="chevron">›</text></view></picker></view>
+        <view class="form-row"><view class="field-label">收款人</view><picker mode="selector" range="{{memberNames}}" value="{{toIndex}}" data-field="toIndex" bindchange="onMemberIndexChange"><view class="select-value">{{memberNames[toIndex]}} <text class="chevron">›</text></view></picker></view>
+      </block>
+    </view>
+
+    <view class="form-section note-section">
+      <view class="field-label">📝 备注 <text class="optional">选填</text></view>
+      <textarea class="note-input" placeholder="例如：打车去车站" value="{{note}}" bindinput="onNoteInput" />
+    </view>
+    <view class="save-bar"><view class="save-button {{submitting ? 'saving' : ''}}" bindtap="submitRecord" role="button" aria-label="保存记录">{{submitting ? '保存中...' : '✓ 保存记录'}}</view></view>
+  </block>
+</view>

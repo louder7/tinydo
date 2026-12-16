@@ -1,0 +1,105 @@
+/*
+页面级深色 · 天象页。
+@import "./index-wxa-auto-dark.wxss";  ← 必须落在 index.wxss 的**最后一行**。
+规则源见 docs/sky/CONVENTIONS.md：深色不是另起一套视觉，而是把同一套主视觉
+（#f3f5f4 页底 / #ffffff 卡 / #24272b 正文 / #df582e 强调）翻成暗底版本，
+强调色 #df582e 一个都不换。
+
+两处**刻意**不计入深色，别当漏项去「补」：
+ 1. .moon-card / .meteor-card / .nlc-card 三张卡保留浅色底板。
+    它们的角标（meteor-badge / nlc-badge）与卡底角花是**纯白底图**
+    （四角实测 RGB 255,255,255），浅色模式下白底 = 天然透明；
+    落到深色板上就会变成右上角一块白方块 + 卡底一整条白带。
+    这三条卡的文字本来就是各自写死的颜色、不继承主题，
+    所以底板一留、文字自然还是那套墨色，不用再逐条还原。
+ 2. .sun-now 里的曲线图 / 潮汐图的画布是 <canvas>，像素由 JS 画、不吃 CSS，
+    跟着主题的那一半在 index.js / tide.js 里处理（drawChart 传 theme），
+    这里只管画布外面的卡片底色。
+ */
+@media (prefers-color-scheme: dark) {
+    .page { background: #161a1f; }
+
+    /* ===== 当前太阳状态 ===== */
+    .sun-now {
+        background: linear-gradient(120deg, #241f1d 0%, #22262c 100%);
+        border-color: rgba(223, 88, 46, 0.20);
+    }
+    .sun-alt-label, .sun-azimuth { color: #8b939c; }
+    .sun-state { color: #e8eaee; }
+    .sun-polar { color: #4bb3a6; }
+
+    /* ===== 卡片 ===== */
+    .card {
+        background: #1e232a;
+        border-color: rgba(255, 255, 255, 0.06);
+    }
+    .card-title { color: #e8eaee; }
+    .big-label, .daylen, .big-sep { color: #8b939c; }
+    .big-sep { background: #2b3138; }
+    .big-time, .ramp-time, .ramp-label, .moon-badge, .mn-t, .moon-k { color: #e8eaee; }
+    .ramp-label { color: #8b939c; }
+    .ramp-bar { box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.10); }
+    .ramp-stem { background: rgba(255, 255, 255, 0.20); }
+    .ramp-polar { background: #2a211a; color: #f0a06a; }
+
+    /* ===== 时刻列表 =====
+       列分隔与行线原来是 #eef0f2 / #f6f7f8，暗底上换成两级灰，别差太近 */
+    .km-col + .km-col { border-left-color: #2a2f36; }
+    .km-col-head { border-bottom-color: #2a2f36; }
+    .km-row { border-bottom-color: #23282f; }
+    .km-dot { box-shadow: 0 0 0 3rpx rgba(255, 255, 255, 0.07); }
+    .km-name, .km-time { color: #e8eaee; }
+    .km-plain { color: #8b939c; }
+
+    /* ===== 今日 / 昨日对比 ===== */
+    .cmp-col.today { background: #2a2119; border-color: rgba(223, 88, 46, 0.30); }
+    .cmp-col.yesterday { background: #1c2127; border-color: #2b3138; }
+    .cmp-k, .cmp-times, .cmp-r-k, .cmp-r-y { color: #8b939c; }
+    .cmp-v, .cmp-r-v { color: #e8eaee; }
+    .cmp-track { background: rgba(255, 255, 255, 0.08); }
+    /* 今日那颗点（白底 + 橙环）在暗底上不用动，只有昨日的灰环提亮 */
+    .cmp-rows { border-top-color: #2a2f36; }
+    .cmp-col.yesterday .cmp-dot { border-color: #8c949f; }
+    /* 「变晚用暖橙、变早用冷蓝」这套语义在暗底上照样成立，只是把两档底色压深 */
+    .cmp-r-d.later { background: #3a2419; color: #f0a06a; }
+    .cmp-r-d.earlier { background: #1a2740; color: #79a8e0; }
+    .cmp-r-d.same { background: #282d35; color: #98a0ab; }
+
+    /* ===== 曲线图卡片 =====
+       画布本身跟着主题由 JS 重画，这里只换卡片外壳 */
+    .arc-card { background: #1c2127; border-color: #2b3138; }
+    .arc-title { color: #e8eaee; }
+    .lg, .lg-dot, .tw-name, .arc-sub { color: #8b939c; }
+    .lg-dot { border-color: rgba(255, 255, 255, 0.22); }
+    .dark-note { background: #1c2330; color: #a8b0bd; }
+
+    /* ===== 月亮 =====
+       月面是实物，深浅不跟着主题走（白天月亮本来就是暗的），
+       所以 .moon-ring / .moon-dark / 晨昏线这一整套一律不动，只换卡内文字 */
+    .moon-rim { border-color: rgba(255, 255, 255, 0.10); }
+    .moon-v, .mn-d { color: #e8eaee; }
+    .moon-state.up { background: #16302a; color: #5fc79e; }
+    .moon-state.down { background: #242a31; color: #98a0ab; }
+
+    .moon-next { border-top-color: #2a2f36; }
+    .mn-k { color: #8b939c; }
+
+    .meteor { border-bottom-color: #2a2f36; }
+    .meteor-name { color: #e8eaee; }
+    .meteor-when, .meteor-tag, .meteor-note { color: #98a0ab; }
+    .meteor-tag { background: #232a33; }
+
+    .nlc-weak .nlc-title { color: #8b939c; }
+    .nlc-rows, .nlc-note { border-top-color: #2a2f36; }
+    .nlc-note { color: #8b939c; }
+    .nlc-v, .nlc-v.dim, .nlc-sub, .nlc-k { color: #e8eaee; }
+    .nlc-v.dim { color: #7b828c; }
+
+    /* ===== 三张插画卡：保留浅色底板（原因见文件头） ===== */
+    .moon-card, .meteor-card, .nlc-card {
+        background: #ffffff;
+        border-color: rgba(36, 39, 43, 0.04);
+    }
+
+    .foot-note, .foot-clear { color: #8b939c; }
+}

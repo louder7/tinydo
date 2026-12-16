@@ -1,0 +1,70 @@
+/*
+日历页专属的深色补全。
+
+两处刻意不动：
+① #df582e / #ec693b / #dd6035 这一组暖橙「今日/选中/月份箭头」——主视觉强调色，
+   翻到深底上反而是画面里唯一跳出来的那一档，压掉整页就没焦点了。
+② 荧光笔高亮带 .hl 的 rgba(236,105,59,.16)：它跨月连成一条时深浅必须一致，
+   改透明度会在连线的跨月处留一道断层（这条是上一轮专门修的，别顺手改回来）。
+*/
+@media (prefers-color-scheme: dark) {
+    /* ── 视角切换 ── */
+    .view-switch { background: #2a241d; }
+    .switch-item { color: #a2917f; }
+    .switch-item.on {
+        background: #312a23;
+        color: #ef8a5c;
+        box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, .28);
+    }
+    .refresh.busy { color: #7f7263; }
+
+    /* ── 日历图 ── */
+    .month-title { color: #efe4d8; }
+    .weekdays, .sec-weekdays { color: #a2917f; }
+    .day.outside .day-num { color: #6f6255; }
+    .plain-btn { color: #df582e; }
+    .heat-arrow.off { color: #5f5448; }
+
+    /* ── 当日活动气泡 ── */
+    .bubble {
+        background: #201b17;
+        border-color: #332c25;
+        box-shadow: 0 18rpx 44rpx rgba(0, 0, 0, .42);
+    }
+    .bubble-title { color: #a2917f; }
+    .bubble-item-press { background: #2a241d; }
+    .bubble-emoji { background: #2a241d; }
+    .bubble-name { color: #efe4d8; }
+    .bubble-note { color: #a2917f; }
+    /* 气泡那根小三角是「背景色 + 三条边」拼出来的，四样都得跟着换，
+       只换 background 会留下一块浅色菱形 */
+    .bubble-arrow { background: #201b17; }
+    .bubble:not(.below) .bubble-arrow { border-color: #332c25; }
+    .bubble.below .bubble-arrow { border-color: #332c25; }
+
+    /* ── 热力图 ── */
+    .heat-scale { background: #2a241d; }
+    .scale-item { color: #a2917f; }
+    .scale-item.on {
+        background: #312a23;
+        color: #ef8a5c;
+        box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, .28);
+    }
+    .heat-nav-title, .sec-name { color: #efe4d8; }
+    .heat-summary, .sec-stats { color: #a2917f; }
+    .heat-cell {
+        background: #2a241d;
+        color: #c9b8a6;
+    }
+    /* 每类自己的色系：lv1/lv2 是同色的低透明度版本，
+       深底上必须跟着整体压暗，不然它们在浅底上是淡彩、深底上就成了亮块 */
+    .row-travel .lv1 { background: rgba(232, 159, 54, .16); }
+    .row-travel .lv2 { background: rgba(232, 159, 54, .36); }
+    .row-mahjong .lv1 { background: rgba(105, 149, 134, .16); }
+    .row-mahjong .lv2 { background: rgba(105, 149, 134, .36); }
+    .row-food .lv1 { background: rgba(216, 99, 127, .16); }
+    .row-food .lv2 { background: rgba(216, 99, 127, .36); }
+
+    .hint, .local-note { color: #a2917f; }
+    .sync-warning { color: #d08a4e; }
+}

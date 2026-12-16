@@ -1,0 +1,93 @@
+/*
+此文件为开发者工具生成后手工补全，生成时间: 2026/10/05
+使用方法（位置不能动，必须落在 mahjong/app.wxss 的最后一行）：
+@import "./app-wxa-auto-dark.wxss";
+
+为什么是「一份模块级深色」而不是「每页一份」：
+  mahjong 五个页面 wxss 的第 1 行都是 @import "../../app.wxss"，
+  全部设计变量和全局类（.card / .btn / .chip / .note-* / .sheet…）都定义在那一处。
+  这份文件在 app.wxss 末尾被 import，于是「app 规则 → 这份深色」是连续的一段，
+  才轮到各页自己的浅色规则；而各页基本不重写这些全局类（已逐条核过，
+  只有 table/index 用 var() 重写过 .btn 的渐变，那条不受影响），
+  所以一份就够，不必五个页面各抄一遍。
+  页面里有硬编码浅色的（index / table / record）再各自补一份页面级深色，
+  那些文件的 @import 放在各页 wxss 最后一行，优先级高于本文件。
+ */
+@media (prefers-color-scheme: dark) {
+    page {
+        /* 「染布夜局」：宣纸翻成近黑靛底，蜡染靛蓝整体提一档——
+           牌桌/门牌那块染布仍是画面里唯一「亮起来」的一块，
+           深浅关系反过来也还站得住。
+           象牙牌面（.mj-tile / .mini-tile / .tile-badge / .chicken-slot）刻意的
+           不跟着反白：麻将牌是实物，夜局里本来就是暗的。 */
+        --bg: #12141a;
+        --card: #1b1f27;
+        --soft: #20252e;
+        --tile-face: #2a303a;
+        --tile-edge: #3b424e;
+        --ink: #e7eaf0;
+        --muted: #98a1b0;
+        --line: #2e3440;
+
+        --dye: #2b5591;
+        --dye-deep: #16294a;
+        --dye-lite: #3f74bb;
+        --on-dye: #eef3fa;
+        --on-dye-sub: #b7cbe4;
+        --foil: #efc878;
+
+        --gold: #d9a94a;
+        /* --gold-ink 不动：它只出现在象牙牌面上（.tile-badge / .chicken-slot::after
+           / .mk-jin），跟着反白反而读不清。 */
+
+        /* 计分语义：红=进分（正）、绿=出分（负）。暗底上原来那两个色太沉，
+           白色/浅色文字压不住，各提一档。 */
+        --plus: #e8736a;
+        --minus: #4fbf8b;
+        --win: #e8736a;
+        --lose: #4fbf8b;
+
+        --shadow-card: 0 4rpx 14rpx rgba(0, 0, 0, 0.36);
+
+        background: var(--bg);
+        color: var(--ink);
+    }
+
+    .card {
+        background: var(--card);
+        box-shadow: var(--shadow-card);
+    }
+
+    /* chip 那圈象牙渐变是硬编码的，暗底上会变成一整块白斑 */
+    .chip {
+        border-color: #3b424e;
+        background: linear-gradient(180deg, #2a303a, #20252e);
+        box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.05), 0 2rpx 4rpx rgba(0, 0, 0, 0.28);
+        color: var(--ink);
+    }
+    .chip.on::after { color: #fff; }
+
+    .btn {
+        color: #ffffff;
+    }
+    .btn.ghost { color: #c3d6f2; }
+    .btn.danger { border-color: rgba(232, 115, 106, 0.42); }
+    .btn.disabled { background: #2b2f38; color: #7b8493; }
+
+    .btn-sm { border-color: var(--line); }
+    .btn-sm.danger { border-color: rgba(232, 115, 106, 0.42); background: #241d1d; }
+
+    /* 提示块三个语义色：整圈描边 + 底色 + 文字，暗底上换成同色系的深底亮字 */
+    .note-warn { background: #37300f; color: #f2dc9e; border-color: #6b5626; }
+    .note-info { background: #1a2740; color: #a9c6ec; border-color: #33456b; }
+    .note-must { background: #3a1f1c; color: #f2a99e; border-color: #6d3630; }
+
+    .step-num { color: #9aa3b0; }
+
+    .sheet-mask { background: rgba(0, 0, 0, 0.62); }
+    .sheet { box-shadow: 0 -10rpx 30rpx rgba(0, 0, 0, 0.5); }
+
+    .dye-surface { box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.34); }
+
+    .divider { background: var(--line); }
+}

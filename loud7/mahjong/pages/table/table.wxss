@@ -1,0 +1,157 @@
+@import "../../app.wxss";
+
+/* ============================ 牌桌抬头 ============================ */
+.table-head { border-top: 6rpx solid var(--dye); }
+.table-head .row-between { align-items: flex-start; }
+.table-head .table-name { font-size: var(--fs-title); font-weight: 800; line-height: 1.35; color: var(--dye); overflow-wrap: anywhere; }
+.rename-hint { display: block; font-size: var(--fs-micro); color: var(--muted); font-weight: 400; margin-top: 4rpx; }
+.head-meta { margin-top: 8rpx; }
+
+/* 本桌规则档案条：让牌友一眼知道这张桌按哪套分算（开桌后不可改） */
+.rule-strip {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8rpx;
+  margin-top: 10rpx; padding: 8rpx 14rpx;
+  border-radius: var(--r-sm);
+  background: var(--soft);
+  border: 2rpx solid var(--line);
+  font-size: var(--fs-micro); font-weight: 700; color: var(--dye);
+}
+.rule-strip-tag {
+  font-size: var(--fs-micro); font-weight: 800;
+  color: #2c1d02; background: var(--foil);
+  border-radius: 8rpx; padding: 2rpx 10rpx;
+}
+.rule-strip-sub { flex-basis: 100%; font-weight: 400; color: var(--muted); }
+
+.btn-share {
+  background: var(--gold); color: #2c1d02; font-size: var(--fs-field); font-weight: 700; line-height: 1.2;
+  padding: 20rpx var(--s4); min-height: var(--tap); border-radius: var(--r-pill); margin: 0; flex: none;
+  border: none;
+}
+.btn-share::after { border: none; }
+
+/* ============================ 染布牌桌（蜡染底 + 牌墙）============================ */
+.felt {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(165deg, var(--dye-lite), var(--dye) 44%, var(--dye-deep));
+  border: 2rpx solid rgba(239, 200, 120, 0.5);
+  border-radius: var(--r-lg);
+  box-shadow: 0 6rpx 16rpx rgba(14, 51, 92, 0.20);
+  padding: var(--s4) var(--s3) 176rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.felt-band { position: absolute; left: 0; right: 0; top: 0; height: 44rpx; opacity: 0.32; pointer-events: none; }
+.felt-wall { position: absolute; left: 0; right: 0; bottom: 116rpx; opacity: 0.5; pointer-events: none; }
+
+/* 座位 = 立在染布上的象牙牌位 */
+.seat {
+  width: calc(50% - 8rpx);
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #fffef9 0%, var(--tile-face) 62%, #f4ecd9 100%);
+  border: 2rpx solid rgba(239, 200, 120, 0.9);
+  border-bottom-width: 6rpx;
+  border-radius: 14rpx;
+  box-shadow: 0 6rpx 12rpx rgba(0, 0, 0, 0.20);
+  padding: var(--s3) var(--s2) 16rpx;
+  text-align: center;
+}
+.seat-name { font-size: var(--fs-body); font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-net { font-size: var(--fs-num); line-height: 1.1; margin-top: 6rpx; font-variant-numeric: tabular-nums; }
+.seat-label { font-size: var(--fs-micro); letter-spacing: 2rpx; }
+
+.seat-avatar-wrap { position: relative; width: 104rpx; height: 104rpx; margin: 0 auto var(--s1); }
+.seat-avatar { width: 104rpx; height: 104rpx; border-radius: 50%; display: block; margin: 0 auto; border: 3rpx solid #fff; box-sizing: border-box; }
+.seat-avatar-fallback {
+  background: #ece5d3; color: var(--dye); font-size: var(--fs-title); font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.seat-virtual-tag {
+  position: absolute; right: -14rpx; bottom: -6rpx;
+  background: var(--gold); color: #2c1d02; font-size: var(--fs-micro); font-weight: 800;
+  border-radius: var(--r-pill); padding: 4rpx 14rpx; border: 3rpx solid #fff;
+}
+
+.seat-empty-slot {
+  background: rgba(255, 255, 255, 0.08);
+  border: 2rpx dashed rgba(239, 200, 120, 0.7);
+  border-bottom-width: 2rpx;
+  box-shadow: none;
+  min-height: 240rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s1); color: var(--on-dye);
+}
+.seat-empty-plus {
+  width: var(--tap); height: var(--tap); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-hero); line-height: 1;
+  background: var(--gold); color: #2c1d02; font-weight: 800;
+}
+.seat-empty-text { color: var(--on-dye-sub); font-size: var(--fs-sub); }
+
+/* 桌心：零和筹码盘 */
+.felt-center {
+  position: absolute; left: 0; right: 0; bottom: var(--s3);
+  display: flex; align-items: center; justify-content: center;
+}
+.chip-pot {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 12rpx var(--s4);
+  border-radius: var(--r-pill);
+  background: rgba(14, 35, 64, 0.72);
+  border: 2rpx solid var(--foil);
+}
+.felt-center-title { font-size: var(--fs-sub); color: var(--on-dye-sub); font-weight: 700; }
+.felt-center-net { font-size: var(--fs-hero); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.zero-ok { color: var(--foil); }
+.zero-bad { color: #ffd7d3; }
+
+/* ============================ 逐局流水 ============================ */
+.round { border-top: 2rpx solid var(--line); }
+.round:first-of-type { border-top: none; }
+.round-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+  min-height: var(--tap); padding: 14rpx 0;
+}
+.round-head.pressed { background: var(--soft); }
+.round-title {
+  display: flex; align-items: center; justify-content: flex-start;
+  flex-wrap: wrap; gap: 8rpx;
+}
+.round-seq { font-size: var(--fs-field); font-weight: 800; color: var(--dye); flex: none; }
+.round-label { font-size: var(--fs-sub); color: var(--muted); margin-top: 4rpx; }
+.round-nets { font-size: var(--fs-sub); text-align: right; flex: none; }
+.arrow { flex: none; width: 40rpx; text-align: center; color: var(--muted); font-size: var(--fs-sub); }
+.tag-revoked {
+  color: var(--plus); background: #fdeeeb; border: 2rpx solid #eac9c4;
+  border-radius: var(--r-pill); font-size: var(--fs-micro); font-weight: 700; padding: 2rpx 14rpx;
+}
+.tag-manual {
+  color: var(--gold-ink); background: #fdf3dd; border: 2rpx solid #ecd9ae;
+  border-radius: var(--r-pill); font-size: var(--fs-micro); font-weight: 700; padding: 2rpx 14rpx;
+}
+.round-body { margin-bottom: 14rpx; background: var(--soft); border: 2rpx solid var(--line); border-radius: var(--r-md); padding: var(--s2) var(--s3); }
+
+.readonly-note { font-size: var(--fs-sub); line-height: 1.7; }
+.act-row { display: flex; gap: var(--s2); margin-bottom: var(--s3); }
+.act-row .btn { flex: 1; }
+
+/* Ivory seats remain in the existing 2 by 2 arrangement. */
+.seat { min-width: 0; border-radius: 18rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,.15); }
+.seat-name { margin-top: 4rpx; }
+.seat-net { margin-top: 10rpx; margin-bottom: 6rpx; }
+.chip-pot { box-shadow: inset 0 0 0 4rpx rgba(239,200,120,.06); }
+.table-head .btn-share { width: auto; min-width: 0; flex: 0 0 auto; }
+.round-nets { max-width: 48%; white-space: normal; line-height: 1.7; font-variant-numeric: tabular-nums; }
+.act-row .btn:not(.ghost):not(.disabled) { background: linear-gradient(160deg, var(--dye-lite), var(--dye)); border: 2rpx solid var(--gold); }
+
+.felt-mountains { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: .65; pointer-events: none; }
+.seat { position: relative; }
+
+/* 深色适配见 ./table-wxa-auto-dark.wxss；这个 @import 必须在最后一行。 */
+@import "./table-wxa-auto-dark.wxss";

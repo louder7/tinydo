@@ -1,0 +1,394 @@
+/* 潮汐页样式。
+   顶部切换栏来自 styles/skytabs.wxss，城市栏与选择器来自 styles/citypicker.wxss，
+   两页共用同一份。剩下的页面外壳（.page / .card / .foot*）是两页各自一份拷贝，
+   值必须保持一致——check_static 里有断言盯着这些色值。 */
+
+@import "../../styles/skytabs.wxss";
+@import "../../styles/citypicker.wxss";
+
+.page {
+  position: relative;   /* 空状态插画与文案都 absolute 锚在它上面，必须是定位上下文 */
+  padding: 24rpx 24rpx 60rpx;
+  background: #f3f5f4;
+  min-height: 100vh;
+}
+
+.card {
+  margin-top: 20rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(36, 39, 43, 0.04);
+  border-radius: 20rpx;
+  padding: 28rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.card-title { font-size: 30rpx; color: #24272b; font-weight: 600; }
+
+.card-sub { font-size: 22rpx; color: #9aa1ab; }
+
+/* 与天象页同源的浅色分隔线色（切换栏底边也用它） */
+.tide-hr { height: 1rpx; background: #eef0f2; }
+
+.foot { margin-top: 32rpx; padding: 0 8rpx; }
+
+/* 底部注记。三行小字只是免责与口径，不该跟正文抢注意力：
+   22rpx 在 390pt 屏上折成三行、每行都还是灰底上的重点色，看着像正文。
+   降到 19rpx、行高收紧，颜色保持 #9aa1ab 不再变浅——再浅就真读不清了。 */
+.foot-note {
+  font-size: 19rpx;
+  color: #9aa1ab;
+  line-height: 1.6;
+}
+.foot-note + .foot-note { margin-top: 8rpx; }
+
+/* ===== 下一个高潮 =====
+   整页的主角：时刻给到最大，潮高与倒计时退到次要位置。
+   潮高用「数 + 单位」两段，单位小一号且跟数拉开一点，读起来才不像连写。 */
+.hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.hero-l { flex: 1; min-width: 0; }
+.hero-time {
+  font-size: 78rpx;
+  color: #df582e;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hero-day {
+  font-size: 26rpx;
+  color: #df582e;
+  font-weight: 400;
+  margin-left: 12rpx;
+}
+.hero-cd {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 14rpx;
+}
+.hero-r { flex-shrink: 0; text-align: right; padding-bottom: 6rpx; }
+.hero-k { font-size: 22rpx; color: #9aa1ab; }
+.hero-h {
+  font-size: 40rpx;
+  color: #24272b;
+  font-weight: 600;
+  margin-top: 6rpx;
+  font-variant-numeric: tabular-nums;
+}
+.hero-u { font-size: 24rpx; color: #6b7280; margin-left: 6rpx; font-weight: 400; }
+
+/* ===== 潮位曲线 =====
+   画布高度必须是 320rpx：tidechart 的设计框是 320×150（宽高比 2.13），
+   卡片内容宽 646rpx 时按 contain 缩放得到 336×157.5 CSS px，
+   矮于 320rpx 就会被画布裁掉顶部——峰值胶囊正好在那儿。 */
+.tide-img { width: 100%; height: 320rpx; display: block; }
+
+.tide-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40rpx;
+  margin-top: 12rpx;
+}
+.tide-lg {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #6b7280;
+}
+.tide-lg-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+/* 三个圆点的颜色必须与 tidechart.js 的 COLOR.low / high / now 一致，
+   page.test.js 里有一条断言直接比这两个来源，改一处必须同改另一处。 */
+.tide-lg-dot.low { background: #2f6fb8; }
+.tide-lg-dot.high { background: #f0a03c; }
+.tide-lg-dot.now { background: #df582e; }
+
+/* ===== 极值时间轴 =====
+   一条 0~24 时的等比细条，四个极值点在真实位置打点，点下写时刻、再下写类别。
+   贴边的两点（凌晨、深夜）把标签向内收，否则会被卡片裁掉半截。 */
+.tide-track {
+  position: relative;
+  height: 132rpx;
+}
+.tide-track-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16rpx;
+  height: 10rpx;
+  border-radius: 5rpx;
+  background: linear-gradient(90deg, #e3eef9 0%, #f7e8d2 50%, #e3eef9 100%);
+}
+.tide-track-dot {
+  position: absolute;
+  top: 11rpx;
+  width: 20rpx;
+  height: 20rpx;
+  margin-left: -10rpx;
+  border-radius: 50%;
+  border: 4rpx solid #ffffff;
+  box-sizing: border-box;
+}
+.tide-track-dot.hi { background: #f0a03c; }
+.tide-track-dot.lo { background: #2f6fb8; }
+.tide-track-lab {
+  position: absolute;
+  top: 46rpx;
+  width: 150rpx;
+  margin-left: -75rpx;
+  text-align: center;
+}
+.tide-track-lab.l { margin-left: 0; text-align: left; }
+.tide-track-lab.r { margin-left: -150rpx; text-align: right; }
+/* 两个极值挨得比标签宽（150rpx）还近时，第二个掉到下一行——
+   row 由 tide.js 的 layoutTrackLabels 按真实轨道宽度算，这里只管落位。
+   第一行标签占 46 + 约 58 = 104rpx 高，第二行从 120rpx 起，
+   留 16rpx 空行：贴到 104 上，第一行那行小字（22rpx「低潮」）会跟第二行的大字
+   在截图里量出几个像素的交叠（verify:sky 抓到过「低潮」×「06:27」）。 */
+.tide-track-lab.row2 { top: 120rpx; }
+.tide-track.two-row { height: 208rpx; }
+.tide-track-t {
+  font-size: 26rpx;
+  color: #24272b;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tide-track-k { font-size: 22rpx; margin-top: 2rpx; color: #6b7280; }
+.tide-track-k.hi { color: #df582e; }
+
+/* ===== 今日潮汐列表 ===== */
+.tide-list { margin-top: 8rpx; }
+.tide-li {
+  display: flex;
+  align-items: baseline;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #eef0f2;
+}
+.tide-li:last-child { border-bottom: 0; }
+.li-t {
+  width: 84rpx;
+  flex-shrink: 0;
+  font-size: 25rpx;
+  color: #24272b;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.li-k { font-size: 20rpx; color: #6b7280; white-space: nowrap; }
+.li-k.hi { color: #df582e; }
+.li-h {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #24272b;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tide-empty {
+  padding: 24rpx 0;
+  font-size: 24rpx;
+  color: #9aa1ab;
+  text-align: center;
+}
+/* 栏内的空状态要更轻，否则一根竖线把它撑得比有数据时还高 */
+.tide-empty.sm { padding: 18rpx 0; font-size: 20rpx; text-align: left; }
+
+/* ===== 明日潮汐（次要区）=====
+   只给一行汇总 + 几个小胶囊。明天不再是和今天并列的第二栏。 */
+/* 今日 / 明日并排。两栏等宽，靠一张卡里的两个 .tide-col 表达，
+   不再拆成上下两张卡——看潮汐最常问的就是「今天和明天差多少」。 */
+.tide-cols { display: flex; gap: 20rpx; margin-top: 8rpx; }
+.tide-col { flex: 1; min-width: 0; }
+.tide-col + .tide-col { border-left: 1rpx solid #eef0f2; padding-left: 20rpx; }
+.tide-col-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10rpx;
+  margin-bottom: 4rpx;
+  border-bottom: 1rpx solid #eef0f2;
+  font-size: 24rpx;
+  color: #24272b;
+  font-weight: 600;
+}
+.tide-col-m { font-size: 19rpx; color: #9aa1ab; font-weight: 400; }
+
+/* ===== 适合看海时间 ===== */
+.tide-advice {
+  font-size: 23rpx;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+/* ===== 空状态（原型 03）=====
+   插画是**整页背景**，不是卡片里的一张图：.page-blank 变 flex 列，
+   标签栏在原型里是透明的（文字直接落在天上），定位栏保持白色浮层卡片。
+   底色取渐变终点色（沙色），素材没就位时先露这个色，换城市不会白一下。 */
+.page-blank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fdf3e4;
+}
+.tide-bg {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+.tide-bg-ph {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #fdf1e3 0%, #eaf3fb 52%, #d8e8f5 70%, #f2e3cd 100%);
+}
+.tide-art-sun {
+  position: absolute;
+  right: 84rpx;
+  top: 120rpx;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: rgba(255, 205, 152, 0.9);
+  box-shadow: 0 0 60rpx rgba(255, 190, 120, 0.55);
+}
+.tide-art-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 16%;
+  background: rgba(140, 190, 225, 0.42);
+}
+/* 沙滩。别用 left/right 负值去撑出弧度——父级虽有 overflow:hidden 裁得住，
+   但横向溢出的检测是看盒子本身，负值会被判成溢出；弧度靠上面的 border-radius 就够了。 */
+.tide-art-sand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: #f2e3cd;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+/* 浮在背景上的东西统一提一层。z-index 只对定位元素生效，所以每条都得带 position。 */
+.page-blank .skytabs {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-bottom: none;
+}
+.page-blank .loc-bar,
+.page-blank .hint,
+.page-blank .picker { position: relative; z-index: 1; }
+/* 空状态下**删掉脚注**（用户原话：「下边全部清空吧」）。
+   原来三行免责小字压在沙滩上，#5c646e 对沙色也只有 3.4:1，叠在海浪上
+   根本读不清——而且插画下缘那圈浪和礁石本来是画面的一部分，
+   拿文字去压等于毁掉它。空状态要的就是「一片干净的海」，不是免责声明。
+   切到有站点时脚注照旧回来。 */
+.page-blank .foot { display: none; }
+
+/* 插画下缘渐隐到纯色底，不要硬边。
+   原来背景铺满整页，底缘那条海浪和沙滩直接切在页脚线上，像贴图没铺完。
+   做法：在插画上方盖一层「透明 → 底色」的渐变，把下缘化掉。
+
+   起点取 **84%**，落在插画下缘那片平缓沙地上——往下是空着的海滩（原来的
+   指示木牌连柱脚的沙丘草已在生成时整块擦掉），往上就是远山线，
+   盖上去会把山脚和浪一起洗淡。
+   **不要改成纯色块**——用户要的是「和上面过度一下」，要过渡不是切断。 */
+.page-blank::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: 84%;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(253, 243, 228, 0) 0%,
+    rgba(253, 243, 228, 0.62) 45%,
+    rgba(253, 243, 228, 0.93) 75%,
+    #fdf3e4 100%);
+}
+/* 页面底色跟着渐变的终点色走，否则渐变到底会跟底色有一条缝。 */
+
+/* 文案落位：落在插画 53%~70% 那条**干净的浅色带**上。
+   **位置是量出来的，不是看感觉定的**——逐 5% 扫一遍整页背景的像素：
+     0%~50%  插画主体（云朵角色/海面/礁石），暗部占比 27%~50%，压字必糊
+     50%~70% 均色接近纯白 (253,250,242)、暗部 0%  ← 文案该待的地方
+     70%~100% 沙滩与远山（指示木牌已从贴图里擦掉）
+   之前用 `margin: 150rpx 60rpx 0` 让它跟着文档流走，整块落到 56%~107%，
+   全压在沙滩上；反馈是「中间文字挡到了」。
+
+   原型 03 的标题在屏高 47.6%，但那张原型是另一套容器比例，
+   背景按 aspectFill 裁切后的可见区跟着变。**按「哪条带子干净」定位比按原型百分比抄稳**，
+   两套比例下都对得上。
+   **不加白纱**——之前铺了一层竖向白纱，天空立刻变成雾状，和插画明显分层。 */
+.tide-empty-body {
+  position: absolute;
+  z-index: 1;
+  left: 60rpx;
+  right: 60rpx;
+  top: 53%;
+  text-align: center;
+}
+.tide-empty-title {
+  font-size: 34rpx;
+  color: #24272b;
+  font-weight: 600;
+}
+.tide-empty-text {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #55606b;
+  line-height: 1.8;
+}
+.tide-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 34rpx 40rpx 0;
+  padding: 22rpx 0;
+  border-radius: 999rpx;
+  background: linear-gradient(96deg, #ff7a45 0%, #df582e 100%);
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+/* 定位图钉：一个圆角方块转 45°，中间挖个同色小圆 */
+.tide-cta-pin {
+  position: relative;
+  width: 22rpx;
+  height: 22rpx;
+  margin-right: 12rpx;
+  background: #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+.tide-cta-pin::after {
+  content: '';
+  position: absolute;
+  left: 7rpx;
+  top: 7rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #df582e;
+}
+
+/* 深色适配见 ./tide-wxa-auto-dark.wxss；这个 @import 必须在最后一行。
+   注意别把两页外壳色值改得不一致：check_static 那条「两页页面外壳色值保持一致」
+   只看 wxss 里的浅色 token 还在不在，深色文件是这一层额外的，改完顺手扫一眼。 */
+@import "./tide-wxa-auto-dark.wxss";

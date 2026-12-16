@@ -1,0 +1,265 @@
+<view class="view">
+  <!-- 1. 本局结果 -->
+  <view class="card step-card">
+    <view class="sec-head"><view class="sec-tile">1</view><view class="section-title">本局结果</view></view>
+    <view class="chip-row">
+      <view wx:for="{{outcomeTypes}}" wx:key="key" class="chip {{outcomeType === item.key ? 'on' : ''}}"
+            hover-class="pressed" bindtap="pickOutcome" data-key="{{item.key}}">{{item.label}}</view>
+    </view>
+    <block wx:if="{{outcomeType !== 'draw'}}">
+      <view class="field field-mt">
+        <view class="field-label">胡牌者</view>
+        <picker range="{{playerNames}}" value="{{winnerIndex}}" bindchange="onWinner">
+          <view class="picker">{{playerNames[winnerIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="field" wx:if="{{outcomeType === 'dianpao' || outcomeType === 'gangshangpao' || outcomeType === 'qianggang'}}">
+        <view class="field-label">{{outcomeType === 'qianggang' ? '被抢杠者' : '放炮者'}}</view>
+        <picker range="{{playerNames}}" value="{{discarderIndex}}" bindchange="onDiscard">
+          <view class="picker">{{playerNames[discarderIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="field" wx:if="{{outcomeType === 'gangshangpao'}}">
+        <view class="field-label">杠上炮的是哪种杠</view>
+        <view class="chip-row">
+          <view wx:for="{{cannonTypes}}" wx:key="key" class="chip {{cannonType === item.key ? 'on' : ''}}"
+                hover-class="pressed" bindtap="onCannonType" data-key="{{item.key}}">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="bind-box" wx:if="{{gangBinding}}">
+        <view><text class="note-tag">自动捆绑</text>烧 <text class="bind-name">{{gangBinding.burnedName}}</text> 的鸡（{{gangBinding.burnNote}}）</view>
+        <view class="bind-sub">· {{gangBinding.cancelNote}}</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 2. 牌型 -->
+  <view class="card step-card" wx:if="{{outcomeType !== 'draw'}}">
+    <view class="sec-head"><view class="sec-tile">2</view><view class="section-title">胡牌牌型</view></view>
+    <view class="muted legend">不选＝平胡{{rule.pinghu}}；大牌型之间可叠加、不另加平胡分</view>
+    <view class="chip-row tight">
+      <view wx:for="{{specials}}" wx:key="key" class="chip chip-sm {{specialSel[item.key] ? 'on' : ''}}"
+            hover-class="pressed" bindtap="toggleSpecial" data-key="{{item.key}}">{{item.text}}</view>
+      <view class="chip chip-sm gold {{gangshangKaihua ? 'on' : ''}}" hover-class="pressed" bindtap="toggleKaihua">杠上开花 +{{rule.gangshangKaihua}}</view>
+    </view>
+  </view>
+
+  <!-- 3. 杠与听牌：听牌切换与加杠入口都在格子右上角 -->
+  <view class="card step-card">
+    <view class="sec-head"><view class="sec-tile">3</view><view class="section-title">杠与听牌</view></view>
+    <view class="muted legend">听牌点右上「听/未听」切换（胡牌者一定听牌）；有杠点「＋杠」选类型和笔数</view>
+    <view class="pick-grid">
+      <view wx:for="{{gangRows}}" wx:key="id" class="pick-cell">
+        <view class="pick-name">{{item.name}}</view>
+        <view class="cell-acts">
+          <view class="ting-chip {{item.ting ? 'on' : ''}} {{item.tingLocked ? 'locked' : ''}}" hover-class="pressed"
+                bindtap="toggleTing" data-pid="{{item.id}}">{{item.ting ? '听牌' : '未听'}}</view>
+          <view class="add-gang" hover-class="pressed" bindtap="openGangSheet" data-pid="{{item.id}}">＋杠</view>
+        </view>
+        <view class="pick-state">
+          <text wx:if="{{!item.hasAny}}" class="muted">未记杠</text>
+          <text wx:for="{{item.parts}}" wx:for-item="pt" wx:key="key" class="part-tag">{{pt.text}}</text>
+        </view>
+        <view wx:if="{{item.cancelLabel}}" class="micro-note">{{item.cancelLabel}}</view>
+        <view wx:if="{{item.mustText}}" class="must-line">{{item.mustText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 鸡：一排 8 张竖牌位 + 特殊鸡抽屉 -->
+  <view class="card step-card">
+    <view class="sec-head"><view class="sec-tile">4</view><view class="section-title">鸡</view></view>
+    <view class="chicken-legend">
+      <view class="mini-tile mini-tile-bird"></view>
+      <view class="mini-tile mini-tile-8dot"></view>
+      <view class="chicken-legend-text">
+        <view>固定鸡=幺鸡与八筒共 8 张。点一下<text class="mk mk-table">绿=桌面计分</text>，再点<text class="mk mk-hand">灰=手里留痕</text>（听牌者无手里态）</view>
+        <view>特殊鸡：<text class="mk mk-chong">蓝=冲锋4</text>·<text class="mk mk-jin">金=金鸡8</text>·<text class="mk mk-cj">红翅金=冲锋金鸡16</text></view>
+      </view>
+    </view>
+    <view class="chip-row tight mode-row">
+      <view class="chip chip-sm {{chickenMode === 'count' ? 'on' : ''}}" hover-class="pressed" bindtap="setChickenMode" data-mode="count">按牌位录入</view>
+      <view class="chip chip-sm {{chickenMode === 'manual' ? 'on' : ''}}" hover-class="pressed" bindtap="setChickenMode" data-mode="manual">人工正/负分</view>
+    </view>
+
+    <block wx:if="{{chickenMode === 'count'}}">
+      <view wx:for="{{chickenRows}}" wx:key="id" class="line-block">
+        <view class="count-head">
+          <text class="count-name">{{item.name}}</text>
+          <text wx:if="{{item.ting}}" class="ting-badge">听牌</text>
+          <view class="grow"></view>
+          <view class="btn-sm ghost add-special" hover-class="pressed" bindtap="openChickenSheet" data-pid="{{item.id}}">特殊鸡</view>
+        </view>
+        <view class="slot-row">
+          <view wx:for="{{item.slots}}" wx:for-item="st" wx:for-index="si" wx:key="si"
+                class="chicken-slot k{{st}}" hover-class="pressed" bindtap="tapChickenSlot" data-pid="{{item.id}}" data-index="{{si}}">
+            <view class="slot-mark"></view>
+          </view>
+        </view>
+        <view wx:if="{{item.over}}" class="must-line">本局鸡数超过 8 张固定鸡，请核对是否多点</view>
+        <view wx:if="{{item.handBlocked}}" class="must-line">已听牌不该出现「手里未打出」的鸡，请点掉黑白牌位</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="muted legend legend-mb">录入你已当面核对的正/负鸡分；责任鸡份额不同等复杂情况用这里或第6段人工调整</view>
+      <view wx:for="{{players}}" wx:key="id" class="row-between mc-row">
+        <text class="mc-name">{{item.name}}</text>
+        <view class="grow mc-cell">
+          <view class="field-label">正鸡收</view>
+          <input class="input" type="number" value="{{manualChicken[item.id].positive}}" bindinput="onMcInput" data-pid="{{item.id}}" data-side="positive" placeholder="0" />
+        </view>
+        <view class="grow">
+          <view class="field-label">负鸡付</view>
+          <input class="input" type="number" value="{{manualChicken[item.id].negative}}" bindinput="onMcInput" data-pid="{{item.id}}" data-side="negative" placeholder="0" />
+        </view>
+      </view>
+    </block>
+  </view>
+
+
+
+  <!-- 5. 报听：低频，只显示结果标签 + 一个入口 -->
+  <view class="card step-card">
+    <view class="sec-head"><view class="sec-tile">5</view><view class="section-title">报听</view></view>
+    <view class="bao-line">
+      <view wx:for="{{baotingTags}}" wx:key="id" class="part-tag bao" hover-class="pressed" bindtap="openBaotingSheet" data-pid="{{item.id}}">{{item.name}} · {{item.text}}</view>
+      <text wx:if="{{!baotingTags.length}}" class="muted">本局还没人报听</text>
+      <view class="grow"></view>
+      <view class="btn-sm ghost" hover-class="pressed" bindtap="openBaotingSheet">＋报听</view>
+    </view>
+    <view class="micro-note">胡牌者报听自动并入牌型分；他家报听被杀按规则结算杀报</view>
+  </view>
+
+  <!-- 6. 本局人工调整：点过结算预览后才出现（自动结算对不上时才用） -->
+  <view class="card step-card" wx:if="{{manualUnlocked}}">
+    <view class="sec-head"><view class="sec-tile">6</view><view class="section-title">本局人工调整</view></view>
+    <view class="muted legend">已按核对需要解锁：自动结算对不上、或规则未确认时，在这里逐笔写清双方与分数，明细会标注「人工调整」</view>
+    <view wx:for="{{manualTransfers}}" wx:key="index" class="gang-item">
+      <view class="row pair-row">
+        <picker class="grow" range="{{playerNames}}" value="{{item.fromIndex}}" bindchange="manualFrom" data-index="{{index}}">
+          <view class="picker">{{playerNames[item.fromIndex]}} 付</view>
+        </picker>
+        <picker class="grow" range="{{playerNames}}" value="{{item.toIndex}}" bindchange="manualTo" data-index="{{index}}">
+          <view class="picker">{{playerNames[item.toIndex]}} 收</view>
+        </picker>
+        <view class="btn-sm danger" hover-class="pressed" bindtap="delManual" data-index="{{index}}">删</view>
+      </view>
+      <view class="row pair-row-tight">
+        <input class="input adj-amount" type="number" value="{{item.amount}}" bindinput="manualAmount" data-index="{{index}}" placeholder="分数" />
+        <input class="input grow" value="{{item.note}}" bindinput="manualNote" data-index="{{index}}" placeholder="原因，如：责任鸡×金鸡未确认" />
+      </view>
+    </view>
+    <view class="btn-sm ghost add-manual" hover-class="pressed" bindtap="addManual">＋ 加一笔</view>
+  </view>
+
+  <!-- 预览 -->
+  <view class="card preview-card" id="preview" wx:if="{{preview}}">
+    <view class="sec-head"><view class="sec-tile">结</view><view class="section-title">结算预览</view></view>
+    <view class="muted legend">提交后以此入账；服务端会按本桌规则重算并校验。</view>
+    <view wx:if="{{warnings.length}}" class="warn-box">
+      <view wx:for="{{warnings}}" wx:key="*this"><text class="note-tag">需核对</text>{{item}}</view>
+    </view>
+    <view wx:for="{{preview.transfers}}" wx:key="index" class="tx row-between">
+      <view class="grow">
+        <view class="tile-badge tb-{{item.category}}"><view wx:if="{{item.category === 'chicken'}}" class="tb-bird mj-bird"></view><text>{{item.cat}}</text></view>
+        <text class="tx-flow">{{item.from}} → {{item.to}}</text><text class="tx-note"> {{item.note}}</text>
+      </view>
+      <text class="tx-amount">{{item.amount}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="net-grid">
+      <view wx:for="{{netList}}" wx:key="id" class="net-cell">
+        <view class="net-cell-name">{{item.name}}</view>
+        <view class="net-cell-val {{item.cls}}">{{item.text}}</view>
+      </view>
+    </view>
+    <view class="zero-line">
+      <image class="zero-mountains" src="/mahjong/assets/qian-village-cutout-thumb.png" mode="aspectFit" aria-hidden="true" />
+      <text class="zero-label">四家合计</text>
+      <text class="zero-val {{preview.zeroSum ? 'zero-ok' : 'zero-bad'}}">{{preview.totalNet}}</text>
+      <text class="zero-state {{preview.zeroSum ? 'zero-ok' : 'zero-bad'}}">{{preview.zeroSum ? '已归零，可入账' : '未归零，请回上段核对'}}</text>
+    </view>
+  </view>
+
+
+  <view class="record-tail"></view>
+</view>
+
+<!-- 底部抽屉：加杠 / 加特殊鸡 -->
+<view class="sheet-mask" wx:if="{{sheet.open}}" bindtap="closeSheet" catchtouchmove="noop"></view>
+<view class="sheet" wx:if="{{sheet.open}}" catchtouchmove="noop">
+  <view class="sheet-head">
+    <view class="sheet-title">{{sheet.title}}</view>
+    <view class="sheet-sub">{{sheet.name}}</view>
+    <view class="grow"></view>
+    <view class="btn-sm ghost" hover-class="pressed" bindtap="closeSheet">完成</view>
+  </view>
+
+  <block wx:if="{{sheet.mode === 'gang'}}">
+    <view class="micro-note note-line">暗杠/补杠＝三家各付10 · 点杠＝出牌者付10 · 憨包杠＝0分只算接炮资格</view>
+    <view wx:for="{{gangCols}}" wx:key="key" class="sheet-row">
+      <view class="sheet-label">{{item.label}}</view>
+      <view class="sheet-ctrl">
+        <view class="step-btn" hover-class="pressed" bindtap="onGangStep" data-pid="{{sheet.pid}}" data-key="{{item.key}}" data-d="{{-1}}">−</view>
+        <view class="step-num {{gangCounts[sheet.pid][item.key] > 0 ? 'lit' : ''}}">{{gangCounts[sheet.pid][item.key]}}</view>
+        <view class="step-btn" hover-class="pressed" bindtap="onGangStep" data-pid="{{sheet.pid}}" data-key="{{item.key}}" data-d="{{1}}">＋</view>
+      </view>
+    </view>
+    <view wx:for="{{gangRows}}" wx:key="id">
+      <block wx:if="{{item.id === sheet.pid}}">
+        <view wx:for="{{item.victims}}" wx:for-item="v" wx:key="i" class="sheet-row">
+          <view class="sheet-label">点杠第{{v.i + 1}}笔·出牌者</view>
+          <picker range="{{playerNames}}" value="{{gangVictimIdx[sheet.pid][v.i]}}" bindchange="onGangVictim" data-pid="{{sheet.pid}}" data-i="{{v.i}}">
+            <view class="picker victim-picker">{{v.name}} ▾</view>
+          </picker>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <block wx:elif="{{sheet.mode === 'baoting'}}">
+    <block wx:if="{{!sheet.pid}}">
+      <view class="micro-note note-line">谁报听？</view>
+      <view class="sheet-people">
+        <view wx:for="{{players}}" wx:key="id" class="chip chip-sm {{baotingSel[item.id] ? 'on' : ''}}"
+              hover-class="pressed" bindtap="sheetPickPlayer" data-pid="{{item.id}}">{{item.name}}</view>
+      </view>
+      <view class="micro-note">已报过的人，进来可换档或取消</view>
+    </block>
+    <block wx:else>
+      <view class="micro-note note-line">开局未摸牌报 50 · 打首张牌后报 30；再点一次同一档＝取消报听</view>
+      <view wx:for="{{baotingOpts}}" wx:key="key" class="sheet-row">
+        <view>
+          <view class="sheet-label">{{item.label}}</view>
+          <view wx:if="{{item.key}}" class="micro-note">{{item.key === 'opening' ? '开局未摸牌就报' : '打完自己首张牌才报'}}</view>
+        </view>
+        <view class="sheet-ctrl">
+          <view class="chip {{baotingSel[sheet.pid] === item.key ? 'on' : ''}}" hover-class="pressed"
+                bindtap="pickBaoting" data-pid="{{sheet.pid}}" data-key="{{item.key}}">{{item.key ? '选这档' : '不报'}}</view>
+        </view>
+      </view>
+      <view class="micro-note sheet-swap-line" hover-class="pressed" bindtap="openBaotingSheet">换人</view>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="micro-note note-line">特殊鸡也占本局 8 张固定鸡，加了会在牌位上长出对应颜色的鸟；普通鸡与手里请直接点第 4 段的牌位</view>
+    <view wx:for="{{specialCols}}" wx:key="key" class="sheet-row">
+      <view>
+        <view class="sheet-label">{{item.label}}</view>
+        <view class="micro-note">{{item.hint}}</view>
+      </view>
+      <view class="sheet-ctrl">
+        <view class="step-btn" hover-class="pressed" bindtap="onChickenStep" data-pid="{{sheet.pid}}" data-key="{{item.key}}" data-d="{{-1}}">−</view>
+        <view class="step-num {{chickenCounts[sheet.pid][item.key] > 0 ? 'lit' : ''}}">{{chickenCounts[sheet.pid][item.key]}}</view>
+        <view class="step-btn" hover-class="pressed" bindtap="onChickenStep" data-pid="{{sheet.pid}}" data-key="{{item.key}}" data-d="{{1}}">＋</view>
+      </view>
+    </view>
+  </block>
+</view>
+
+<view class="record-bar">
+  <view class="btn ghost" hover-class="pressed" bindtap="onPreview">结算预览</view>
+  <view class="btn {{preview && !submitting ? '' : 'disabled'}}" hover-class="pressed" bindtap="onSubmit">确认入账</view>
+</view>

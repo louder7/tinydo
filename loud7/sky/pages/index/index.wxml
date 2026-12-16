@@ -1,0 +1,322 @@
+<view class="page">
+  <!-- 顶部切换栏：与潮汐页互跳。样式来自 styles/skytabs.wxss，两页共用一份。 -->
+  <view class="skytabs">
+    <view class="skytabs-item {{item.key === tab ? 'on' : ''}}"
+          wx:for="{{skytabs}}" wx:key="key"
+          data-key="{{item.key}}" bindtap="onSkyTab">
+      <text>{{item.label}}</text>
+      <text class="skytabs-bar" wx:if="{{item.key === tab}}"></text>
+    </view>
+  </view>
+
+  <!-- ===== 城市栏与选择器 ===== 与潮汐页逐字节相同（page.test.js 断言），
+       行为在 utils/citypicker.js，样式在 styles/citypicker.wxss。 -->
+  <view class="loc-bar">
+    <view class="loc-left" bindtap="onTogglePicker">
+      <view class="loc-pin"></view>
+      <view class="loc-text">
+        <view class="loc-city">{{cityName}}</view>
+        <view class="loc-prov" wx:if="{{cityProvince && cityProvince !== cityName}}">{{cityProvince}}</view>
+      </view>
+      <view class="loc-caret" wx:if="{{pickerOpen}}">▴</view>
+      <view class="loc-caret" wx:else>▾</view>
+    </view>
+    <view class="loc-btn" wx:if="{{canLocate}}" bindtap="onTapLocate">定位</view>
+  </view>
+
+  <view class="hint" wx:if="{{locateHint}}">{{locateHint}}</view>
+
+  <view class="picker" wx:if="{{pickerOpen}}">
+    <input class="picker-input" placeholder="输入城市名，如 厦门 / 浙江" value="{{keyword}}" bindinput="onKeyword" focus="{{showInput}}" />
+    <scroll-view class="picker-list" scroll-y="true">
+      <view class="cand" wx:for="{{candidates}}" wx:key="name" data-index="{{index}}" bindtap="onPickCity">
+        <text class="cand-name">{{item.name}}</text>
+        <text class="cand-prov">{{item.province}}</text>
+      </view>
+      <view class="cand-empty" wx:if="{{candidates.length === 0}}">没有匹配的城市，换个关键词试试</view>
+      <view class="cand-empty" wx:if="{{keyword && candidates.length > 0}}">以上是全部匹配结果</view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 太阳状态：大字高度角 + 方位 + 状态 + 插画位 ===== -->
+  <view class="sun-now" wx:if="{{loaded}}">
+    <view class="sun-now-left">
+      <view class="sun-alt">{{sunAltitude}}<text class="deg">°</text></view>
+      <view class="sun-alt-label">当前太阳高度角</view>
+      <view class="sun-azimuth" wx:if="{{sunAzimuthText}}">位于{{sunAzimuthText}}方向</view>
+    </view>
+    <view class="sun-now-right">
+      <view class="sun-state">{{sunState}}</view>
+      <view class="sun-polar" wx:if="{{polar === 'polarDay'}}">此处正处极昼</view>
+      <view class="sun-polar" wx:if="{{polar === 'polarNight'}}">此处正处极夜</view>
+    </view>
+    <!-- 插画必须直接挂在卡片下。挂到 .sun-now-right 里会变成相对那一小栏定位，
+         而右栏只有「夜晚」一行高，插画顶部被卡片裁掉，只剩底部一条蓝云。
+         素材由产品主提供；未就位时走 CSS 兜底（binderror）。 -->
+    <view class="sun-art">
+      <image class="sun-art-img" src="{{sunArt}}" mode="aspectFit"
+             wx:if="{{!sunArtFailed}}" binderror="onSunArtError" />
+      <view class="sun-art-ph" wx:else></view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{loaded}}">
+    <view class="card-head"><text class="card-title">日出日落</text><text class="card-sub">本地天文计算</text></view>
+    <view class="big-row">
+      <view class="big-item">
+        <view class="big-label">日出</view>
+        <view class="big-time">{{sunrise}}</view>
+      </view>
+      <view class="big-sep"></view>
+      <view class="big-item">
+        <view class="big-label">日落</view>
+        <view class="big-time">{{sunset}}</view>
+      </view>
+    </view>
+    <view class="daylen">白昼 {{dayLength}}</view>
+
+    <!-- canvas 而不是 <image>：SVG data URI 在真机上整张不渲染，试过四轮都是空白 -->
+    <view class="arc-card">
+      <canvas type="2d" id="skyDayChart" class="arc-img"></canvas>
+      <view class="arc-legend">
+        <view class="lg"><view class="lg-dot sun-dot"></view>此刻</view>
+      </view>
+      <view class="tw-legend">
+        <view class="tw" wx:for="{{twilightLegend}}" wx:key="name">
+          <view class="tw-chip" style="background:{{item.color}}"></view>
+          <text class="tw-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="ramp" wx:if="{{polar === 'normal'}}">
+      <view class="ramp-bar" style="background:{{dayRamp}}"></view>
+      <view class="ramp-mark {{item.align}}" wx:for="{{dayMarks}}" wx:key="label"
+        style="left:{{item.pct}}%;">
+        <view class="ramp-stem"></view>
+        <view class="ramp-dot"></view>
+        <view class="ramp-time">{{item.time}}</view>
+        <view class="ramp-label">{{item.label}}</view>
+      </view>
+      <view class="ramp-now" style="left:{{nowPct}}%;" wx:if="{{nowPct >= 0}}">
+        <view class="ramp-now-head"></view>
+      </view>
+    </view>
+    <view class="ramp-polar" wx:else>
+      <text wx:if="{{polar === 'polarDay'}}">此处正处极昼，太阳整日不落，没有日出日落之分。</text>
+      <text wx:else>此处正处极夜，太阳整日不升，天始终是暗的。</text>
+    </view>
+  </view>
+
+  <!-- ===== 今日关键时刻：单列，破晓 → 天全黑 =====
+       名字用人话，太阳高度角下沉到灰色次要行。
+       左右两栏那版被换掉的原因：一列读下来才看得出这是一条时间线。 -->
+  <view class="card" wx:if="{{loaded}}">
+    <view class="card-head"><text class="card-title">今日关键时刻</text><text class="card-sub">早一半晚一半</text></view>
+    <view class="km-cols">
+      <view class="km-col">
+        <view class="km-col-head">早</view>
+        <view class="km-row" wx:for="{{keyMoments.am}}" wx:key="id">
+          <view class="km-dot" style="background:{{item.dot}}"></view>
+          <view class="km-body">
+            <view class="km-line">
+              <text class="km-name">{{item.name}}</text>
+              <text class="km-time">{{item.time}}</text>
+            </view>
+            <text class="km-plain">{{item.plain}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="km-col">
+        <view class="km-col-head">晚</view>
+        <view class="km-row" wx:for="{{keyMoments.pm}}" wx:key="id">
+          <view class="km-dot" style="background:{{item.dot}}"></view>
+          <view class="km-body">
+            <view class="km-line">
+              <text class="km-name">{{item.name}}</text>
+              <text class="km-time">{{item.time}}</text>
+            </view>
+            <text class="km-plain">{{item.plain}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="dark-note">今夜天文暗夜 {{darkHours}}，这段时间最暗，适合看星星。</view>
+  </view>
+
+  <!-- ===== 今日与昨日对比 =====
+       两条白昼带上下对照，再给日出/日落与昨日的差值。 -->
+  <view class="card" wx:if="{{loaded && compare}}">
+    <view class="card-head"><text class="card-title">今日与昨日对比</text><text class="card-sub">左右对照查看</text></view>
+    <view class="cmp-cols">
+      <view class="cmp-col today">
+        <view class="cmp-k">{{compare.today.label}}</view>
+        <view class="cmp-v">{{compare.today.dayLength}}</view>
+        <view class="cmp-track">
+          <view class="cmp-seg" style="left:{{compare.today.start}}%;right:{{compare.today.rest}}%"></view>
+          <view class="cmp-dot" style="left:{{compare.today.start}}%"></view>
+          <view class="cmp-dot" style="left:{{compare.today.end}}%"></view>
+        </view>
+        <view class="cmp-times"><text>{{compare.today.sunrise}}</text><text>{{compare.today.sunset}}</text></view>
+      </view>
+      <view class="cmp-col yesterday">
+        <view class="cmp-k">{{compare.yesterday.label}}</view>
+        <view class="cmp-v">{{compare.yesterday.dayLength}}</view>
+        <view class="cmp-track">
+          <view class="cmp-seg" style="left:{{compare.yesterday.start}}%;right:{{compare.yesterday.rest}}%"></view>
+          <view class="cmp-dot" style="left:{{compare.yesterday.start}}%"></view>
+          <view class="cmp-dot" style="left:{{compare.yesterday.end}}%"></view>
+        </view>
+        <view class="cmp-times"><text>{{compare.yesterday.sunrise}}</text><text>{{compare.yesterday.sunset}}</text></view>
+      </view>
+    </view>
+    <view class="cmp-rows">
+      <view class="cmp-r" wx:for="{{compare.rows}}" wx:key="id">
+        <view class="cmp-flag"></view>
+        <text class="cmp-r-k">{{item.k}}</text>
+        <text class="cmp-r-v">{{item.today}}</text>
+        <text class="cmp-r-y">昨日 {{item.yesterday}}</text>
+        <text class="cmp-r-d {{item.dir}}" wx:if="{{item.delta}}">{{item.delta}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card moon-card" wx:if="{{loaded}}">
+    <view class="card-head">
+      <view class="card-title-wrap">
+        <view class="card-ic" style="background-image:url({{icMoonStars}})"></view>
+        <text class="card-title">月相</text>
+      </view>
+      <text class="card-sub" wx:if="{{moonPhaseNote}}">{{moonPhaseName}} · {{moonPhaseNote}}</text>
+      <text class="card-sub" wx:else>{{moonPhaseName}}</text>
+    </view>
+    <!-- 地平线状态**放卡内最上面**，不放卡底。
+         卡底压着 moon-foot 角花（z-index:-1 的那层月亮+云海），
+         灰底状态条压在上面会把那圈月亮整个盖掉，读不出是月亮——
+         用户原话：「这个挡到背景了，把它放到最上面」。 -->
+    <view class="moon-state {{moonVisibleOk ? 'up' : 'down'}}">{{moonVisible}}</view>
+    <view class="moon-main">
+      <view class="moon-ball">
+        <view class="moon-ring">
+          <!-- 月面本体：NASA LRO 真实影像。深浅不跟页面主题走，月亮本来就是这个亮度 -->
+          <image class="moon-img" src="/sky/images/moon.png" mode="aspectFill" />
+          <!-- 暗面：半透明深灰，不是纯黑。纯黑像在月球上挖了个洞 -->
+          <view class="moon-dark"></view>
+          <!-- 受亮的半盘：overflow 把亮面裁在这半边 -->
+          <view class="moon-half {{moonLitHalf}}">
+            <view class="moon-tex in-{{moonLitHalf}}">
+              <image class="moon-img" src="/sky/images/moon.png" mode="aspectFill" />
+            </view>
+          </view>
+          <!-- 晨昏线：半个椭圆，横向压缩比 = |2k−1|（k 为照亮率），
+               这是正射投影下晨昏线的真实几何，不是近似 -->
+          <view class="moon-clip {{moonEllHalf}}">
+            <view class="moon-ellipse {{moonEllTone}}" style="transform:scaleX({{moonTermScale}})">
+              <image wx:if="{{moonEllTone === 'light'}}" class="moon-img moon-ellipse-img"
+                     src="/sky/images/moon.png" mode="aspectFill"
+                     style="transform:scaleX({{moonTermInv}})" />
+              <view wx:else class="moon-dark-fill"></view>
+            </view>
+          </view>
+          <view class="moon-rim"></view>
+        </view>
+        <view class="moon-badge">{{moonPercent}}% 照亮 · 月龄 {{moonAge}}</view>
+      </view>
+      <view class="moon-side">
+        <view class="moon-row"><text class="moon-k">月出</text><text class="moon-v">{{moonRise}}</text></view>
+        <view class="moon-row"><text class="moon-k">月落</text><text class="moon-v">{{moonSet}}</text></view>
+        <view class="moon-row"><text class="moon-k">今晚可见</text><text class="moon-v">{{moonUpMinutes}}</text></view>
+        <view class="moon-row"><text class="moon-k">当前高度</text><text class="moon-v">{{moonAltitude}}°</text></view>
+        <view class="moon-row"><text class="moon-k">方位</text><text class="moon-v">{{moonCompass}}</text></view>
+      </view>
+    </view>
+    <view class="moon-next">
+      <view class="mn-item">
+        <view class="mn-k">下一次新月</view>
+        <view class="mn-d">{{nextNewDate}}</view>
+        <view class="mn-t">{{nextNewTime}}</view>
+      </view>
+      <view class="mn-item">
+        <view class="mn-k">下一次满月</view>
+        <view class="mn-d">{{nextFullDate}}</view>
+        <view class="mn-t">{{nextFullTime}}</view>
+      </view>
+    </view>
+    <view class="card-foot"><image class="foot-img" src="/sky/images/moon-foot.png" mode="widthFix" /></view>
+  </view>
+
+  <!-- ===== 流星雨 ===== 纯文字，不加 canvas。
+       一年只有十场固定极大日，值不值得出门看取决于「辐射点在不在地平线上」
+       和「月亮亮不亮」——这两条都能本地算，所以整块零联网。 -->
+  <view class="card meteor-card" wx:if="{{loaded}}">
+    <view class="card-head">
+      <text class="card-title">接下来几场流星雨</text>
+      <view class="head-right">
+        <text class="card-sub">按本地时刻估算</text>
+        <image class="badge-img" src="/sky/images/meteor-badge.png" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="meteor" wx:for="{{meteorList}}" wx:key="code">
+      <view class="meteor-top">
+        <text class="meteor-name">{{item.name}}</text>
+        <text class="meteor-when {{item.visible ? '' : 'dim'}}">{{item.peakText}} · {{item.inDaysText}}</text>
+      </view>
+      <view class="meteor-cond">
+        <text class="meteor-tag">ZHR {{item.zhr}}</text>
+        <text class="meteor-tag">辐射点 {{item.altText}}</text>
+        <text class="meteor-tag">月亮 {{item.moon}}</text>
+      </view>
+      <!-- rateText 自带「约」，这里不要再加 -->
+      <view class="meteor-rate {{item.visible ? '' : 'dim'}}">{{item.rateText}}</view>
+      <view class="meteor-note">{{item.note}}</view>
+    </view>
+    <view class="nlc-note">ZHR 是理想条件下的流量，真实看到的一定更少。数据 {{meteorSource}}。</view>
+    <view class="card-foot"><image class="foot-img" src="/sky/images/meteor-foot.png" mode="widthFix" /></view>
+  </view>
+
+  <!-- ===== 火烧云（夜光云）===== 纯文字，不加 canvas。
+       只给天文条件（暮光拱窗口、纬度、季节、月光）。云量要查气象数据，
+       本模块离线不提供，界面上明说——不给没依据的「概率」。 -->
+  <view class="card nlc-card" wx:if="{{loaded}}">
+    <view class="card-head">
+      <text class="card-title">今晚的火烧云</text>
+      <view class="head-right">
+        <text class="card-sub">夜光云</text>
+        <image class="badge-img" src="/sky/images/nlc-badge.png" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="nlc-verdict nlc-{{nlc.tone}}">
+      <text class="nlc-title">{{nlc.title}}</text>
+      <text class="nlc-sub" wx:if="{{nlc.sub}}">{{nlc.sub}}</text>
+    </view>
+    <view class="nlc-rows" wx:if="{{nlc.on}}">
+      <view class="nlc-row"><text class="nlc-k">最佳窗口</text><text class="nlc-v">{{nlc.windowText}}</text></view>
+      <view class="nlc-row"><text class="nlc-k">观赏方向</text><text class="nlc-v">{{nlc.dirText}}</text></view>
+      <view class="nlc-row"><text class="nlc-k">纬度 / 季节</text><text class="nlc-v">{{nlc.latText}} · {{nlc.seasonText}}</text></view>
+      <view class="nlc-row"><text class="nlc-k">月光</text><text class="nlc-v">{{nlc.moonText}}</text></view>
+    </view>
+    <!-- 云量：联网才有。拿不到时 nlc.cloudText 会说「云量未获取」，
+         此时这一行仍然显示——不藏起来，用户才知道为什么没有云量。 -->
+    <view class="nlc-row" wx:if="{{nlc.on}}">
+      <text class="nlc-k">云量</text>
+      <text class="nlc-v {{nlc.cloudKey === 'unknown' ? 'dim' : ''}}">{{nlc.cloudText}}</text>
+    </view>
+    <!-- 晚霞指数说的是**火烧云（晚霞）**，和上面的夜光云窗口不是一回事：
+         晚霞在日落那一刻、全国都能看；夜光云在日落后 1~3 小时、只在中高纬。 -->
+    <view class="nlc-row">
+      <text class="nlc-k">晚霞指数</text>
+      <text class="nlc-v {{nlc.glowKey === 'unknown' ? 'dim' : ''}}">{{nlc.glowText}}</text>
+    </view>
+    <view class="nlc-row" wx:if="{{nlc.on && nlc.aodText}}">
+      <text class="nlc-k">大气通透度</text>
+      <text class="nlc-v">{{nlc.aodText}}</text>
+    </view>
+    <view class="nlc-note nlc-src">云量 Open-Meteo（CC BY 4.0）· 晚霞指数 sunsetbot.top</view>
+    <view class="card-foot"><image class="foot-img" src="/sky/images/nlc-foot.png" mode="widthFix" /></view>
+  </view>
+
+  <view class="foot">
+    <view class="foot-note">日出日落与月相由本地天文算法算出（astronomy-engine，精度约 1 角分），断网也能用。</view>
+    <view class="foot-clear" bindtap="onClearCache">清除位置缓存</view>
+  </view>
+</view>

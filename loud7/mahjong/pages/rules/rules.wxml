@@ -1,0 +1,153 @@
+<view class="view">
+  <!-- ============ 微调 / 编辑（不落模板或落模板） ============ -->
+  <block wx:if="{{editing}}">
+    <view class="card">
+      <view class="section-title">{{mode === 'tweak' ? '微调这套规则' : (editId ? '改这套规则' : '新建规则模板')}}</view>
+      <view class="lead" wx:if="{{mode === 'tweak'}}">改完直接开桌，不会存进模板库。桌一旦开出去分值就定下了，中途不能改。</view>
+
+      <view class="field">
+        <view class="field-label">规则名字</view>
+        <input class="input" value="{{nameText}}" bindinput="onNameInput" placeholder="如：贵州捉鸡、老家打法" maxlength="20" />
+      </view>
+
+      <view class="note-box note-must" wx:if="{{errors.length}}">
+        <view wx:for="{{errors}}" wx:key="index">· {{item}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">胡牌分值</view>
+      <view class="score-row">
+        <view class="score-label grow">平胡（基础牌型）</view>
+        <input class="input score-input" type="number" value="{{fields.pinghu}}" data-path="pinghu" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">杠上开花（额外加）</view>
+        <input class="input score-input" type="number" value="{{fields.gangshangKaihua}}" data-path="gangshangKaihua" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">报听·开局未摸牌</view>
+        <input class="input score-input" type="number" value="{{fields.baotingOpening}}" data-path="baotingOpening" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">报听·打首张牌后</view>
+        <input class="input score-input" type="number" value="{{fields.baotingAfterDiscard}}" data-path="baotingAfterDiscard" bindinput="onScoreInput" />
+      </view>
+      <view class="micro-note">报听分可以代替平胡分：只报听又没胡大牌型时按报听分算，不两份都算。填 0 就是本桌不设报听分。</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">牌型（可增删改名）</view>
+      <view class="micro-note">这些就是记一局时能选的全部牌型。胡出多个牌型会叠加；只要有牌型，平胡分就不再单独算。</view>
+      <view class="sp-row" wx:for="{{specialRows}}" wx:key="id">
+        <input class="input sp-name" value="{{item.name}}" data-i="{{item.i}}" bindinput="onSpecialName" placeholder="牌型名" maxlength="12" />
+        <view class="sp-plus">+</view>
+        <input class="input sp-pts" type="number" value="{{item.pointsText}}" data-i="{{item.i}}" bindinput="onSpecialPoints" />
+        <view class="btn-sm danger sp-del" hover-class="pressed" data-i="{{item.i}}" bindtap="onDelSpecial">删</view>
+      </view>
+      <view class="btn-sm ghost btn-block" hover-class="pressed" bindtap="onAddSpecial">＋ 加一个本地牌型</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">杠分</view>
+      <view class="score-row">
+        <view class="score-label grow">暗杠（每家给杠家）</view>
+        <input class="input score-input" type="number" value="{{fields.gangs.ankong}}" data-path="gangs.ankong" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">补杠（每家给杠家）</view>
+        <input class="input score-input" type="number" value="{{fields.gangs.bugang}}" data-path="gangs.bugang" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">点杠（仅出牌者给）</view>
+        <input class="input score-input" type="number" value="{{fields.gangs.zhigang}}" data-path="gangs.zhigang" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">憨包杠</view>
+        <input class="input score-input" type="number" value="{{fields.gangs.hanbao}}" data-path="gangs.hanbao" bindinput="onScoreInput" />
+      </view>
+      <view class="micro-note">憨包杠一般留 0：它只是「有杠就能接炮」的资格，本身不产生转账。</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">鸡牌分</view>
+      <view class="score-row">
+        <view class="score-label grow">普通鸡</view>
+        <input class="input score-input" type="number" value="{{fields.chickens.c2}}" data-path="chickens.c2" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">冲锋 / 跟冲鸡</view>
+        <input class="input score-input" type="number" value="{{fields.chickens.c4}}" data-path="chickens.c4" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">金鸡</view>
+        <input class="input score-input" type="number" value="{{fields.chickens.c8}}" data-path="chickens.c8" bindinput="onScoreInput" />
+      </view>
+      <view class="score-row">
+        <view class="score-label grow">冲锋金鸡</view>
+        <input class="input score-input" type="number" value="{{fields.chickens.c16}}" data-path="chickens.c16" bindinput="onScoreInput" />
+      </view>
+      <view class="micro-note">鸡牌固定是幺鸡和八筒共 8 张（牌面决定的，不能改），四档只是分值不同。四档都填 0 就等于本地不算鸡。</view>
+    </view>
+
+    <view class="btn-row">
+      <view class="btn ghost grow {{saving ? 'disabled' : ''}}" hover-class="pressed" bindtap="onCancelEdit">取消</view>
+      <view wx:if="{{mode === 'tweak'}}" class="btn grow {{saving ? 'disabled' : ''}}" hover-class="pressed" bindtap="onCreateFromTweak">按这套开桌</view>
+      <view wx:else class="btn grow {{saving ? 'disabled' : ''}}" hover-class="pressed" bindtap="onSaveTemplate">{{editId ? '保存' : '存为模板'}}</view>
+    </view>
+  </block>
+
+  <!-- ============ 模板库 ============ -->
+  <block wx:else>
+    <view class="card">
+      <view class="section-title">规则模板库</view>
+      <view class="lead">
+        存几套常玩的分值，开桌时挑一套用。模板随时能改，<text class="cl-strong">但已经开出去的牌桌不会跟着变</text>——牌一旦开桌，分值就定死了。
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{loading}}">
+      <view class="muted">正在读你的模板…</view>
+    </view>
+
+    <block wx:else>
+      <!-- 出厂默认：随时可用，不占模板位 -->
+      <view class="card rule-card" wx:if="{{mode === 'pick'}}">
+        <view class="row-between">
+          <view class="grow">
+            <view class="rule-name">{{defaultRule.name}} <text class="rule-tag">默认</text></view>
+            <view class="micro-note">{{defaultRule.specials.length}} 个牌型 · 平胡 {{defaultRule.pinghu}} · 杠 {{defaultRule.gangs.ankong}} · 鸡 {{defaultRule.chickens.c2}}/{{defaultRule.chickens.c4}}/{{defaultRule.chickens.c8}}/{{defaultRule.chickens.c16}}</view>
+          </view>
+        </view>
+        <view class="rule-actions">
+          <view class="btn-sm gold" hover-class="pressed" bindtap="onPickDefault">按默认开桌</view>
+          <view class="btn-sm ghost" hover-class="pressed" bindtap="onEditDefault">照着改一套</view>
+        </view>
+      </view>
+
+      <view class="card rule-card" wx:for="{{templates}}" wx:key="id">
+        <view class="row-between">
+          <view class="grow">
+            <view class="rule-name">{{item.name}}</view>
+            <view class="micro-note">{{item.summary}}</view>
+          </view>
+        </view>
+        <view class="rule-actions">
+          <view wx:if="{{mode === 'pick'}}" class="btn-sm gold" hover-class="pressed" data-id="{{item.id}}" bindtap="onPickTemplate">用这套开桌</view>
+          <view class="btn-sm ghost" hover-class="pressed" data-id="{{item.id}}" bindtap="onEdit">改</view>
+          <view class="btn-sm danger" hover-class="pressed" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onRemove">删</view>
+        </view>
+      </view>
+
+      <view class="card" wx:if="{{templates.length === 0}}">
+        <view class="muted">还没有自建模板。点下面的按钮，照默认的改一套就能存。</view>
+      </view>
+
+      <view class="btn btn-block" hover-class="pressed" bindtap="onNew">＋ 新建规则模板</view>
+      <view class="foot">
+        <text class="foot-strong">规则只改分值，不改算法</text>
+        听牌才能收鸡分、杀报、烧鸡、流局查叫这些规矩不变（见计分规则文档）。想「不算鸡」就把鸡的四档都填 0。
+      </view>
+    </block>
+  </block>
+</view>

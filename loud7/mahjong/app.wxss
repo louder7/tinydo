@@ -1,0 +1,411 @@
+/* ============================================================
+   麻将工具 · 设计体系「染布夜局」
+   主色：贵州蜡染靛蓝（染布做牌桌与标题区），页面保持米白宣纸。
+   计分语义：红=进分（正），绿=出分（负）——全工具统一。
+   可用性底线：正文 ≥30rpx，最小字 24rpx，触摸目标 ≥88rpx(44pt)，
+              状态不只靠颜色（选中有 ✓、转账有正负号与类别字）。
+   ============================================================ */
+
+page {
+  /* —— 蜡染靛蓝（牌桌/标题区）—— */
+  --dye: #16335c;
+  --dye-deep: #0e2340;
+  --dye-lite: #2a5a96;
+  --on-dye: #f2f6fb;
+  --on-dye-sub: #b7cbe4;
+  --foil: #efc878;
+
+  /* —— 烫金 —— */
+  --gold: #c9962e;
+  --gold-ink: #7a5410;
+
+  /* —— 米白宣纸 —— */
+  --bg: #f5f2e9;
+  --card: #ffffff;
+  --soft: #faf7ef;
+  --tile-face: #fffdf7;
+  --tile-edge: #ded6c2;
+  --ink: #1b2430;
+  --muted: #5f6b78;
+  --line: #e2dccb;
+
+  /* —— 计分语义：红正绿负 —— */
+  --plus: #c0392b;
+  --minus: #176b42;
+  --win: #c0392b;
+  --lose: #176b42;
+
+  /* —— 字阶 —— */
+  --fs-micro: 24rpx;
+  --fs-sub: 26rpx;
+  --fs-body: 30rpx;
+  --fs-field: 32rpx;
+  --fs-title: 36rpx;
+  --fs-hero: 44rpx;
+  --fs-num: 52rpx;
+
+  /* —— 间距 / 圆角 / 触摸 —— */
+  --s1: 8rpx;
+  --s2: 16rpx;
+  --s3: 24rpx;
+  --s4: 32rpx;
+  --s5: 48rpx;
+  --r-sm: 10rpx;
+  --r-md: 20rpx;
+  --r-lg: 24rpx;
+  --r-pill: 999rpx;
+  --tap: 88rpx;
+  --shadow-card: 0 4rpx 14rpx rgba(20, 18, 10, 0.045);
+
+  /* 层级刻度：常驻条 < 遮罩 < 抽屉（语义化，不用散落数值） */
+  --z-bar: 30;
+  --z-mask: 40;
+  --z-sheet: 50;
+
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.view {
+  padding: var(--s3);
+  box-sizing: border-box;
+}
+
+/* ============================ 面 ============================ */
+.card {
+  background: var(--card);
+  border-radius: var(--r-md);
+  border: 2rpx solid var(--line);
+  padding: var(--s3);
+  margin-bottom: var(--s2);
+  box-shadow: var(--shadow-card);
+}
+
+/* 象牙麻将牌面：跨页复用的“实体牌”外观（扁平：只留一条底边） */
+.mj-tile {
+  background: linear-gradient(180deg, #fffef9, #f5eeda);
+  border: 2rpx solid #e5dbc2;
+  border-bottom-width: 6rpx;
+  border-radius: 14rpx;
+  box-sizing: border-box;
+}
+
+/* 染布区（牌桌、门牌）+ 蜡染暗纹 */
+.dye-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 10%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, var(--dye-lite), var(--dye) 46%, var(--dye-deep));
+  border: 2rpx solid rgba(239, 200, 120, 0.5);
+  border-radius: var(--r-lg);
+  box-shadow: 0 6rpx 16rpx rgba(14, 51, 92, 0.22);
+  color: var(--on-dye);
+}
+.band-batik {
+  height: 44rpx;
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 44rpx 44rpx;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NCIgaGVpZ2h0PSI0NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRUZDODc4IiBzdHJva2Utd2lkdGg9IjEiPjxwYXRoIGQ9Ik0wIDExIEwxMiAxMSBMMTggNEwzMSA0IEwzNyAxMSBMNDQgMTEiLz48cGF0aCBkPSJNMCAzMyBMOCAzMyBMMTQgNDAgTDI3IDQwIEwzMyAzMyBMNDQgMzMiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjIyIiByPSI1Ii8+PHBhdGggZD0iTTE5IDIyaDZNMjIgMTl2NiIvPjwvZz48Y2lyY2xlIGN4PSIzIiBjeT0iMjIiIHI9IjEuNCIgZmlsbD0iI0VGQzg3OCIvPjxjaXJjbGUgY3g9IjQxIiBjeT0iMjIiIHI9IjEuNCIgZmlsbD0iI0VGQzg3OCIvPjwvc3ZnPg==");
+}
+/* 牌墙：一整排牌背，用作分隔装饰（纯 CSS，不依赖图片） */
+.tile-wall {
+  height: 22rpx;
+  background-repeat: repeat-x;
+  background-size: 26rpx 22rpx;
+  background-image:
+    linear-gradient(180deg, rgba(239, 200, 120, 0.85) 0 4rpx, rgba(255, 255, 255, 0) 4rpx),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(14, 51, 92, 0.55));
+  opacity: 0.75;
+}
+.divider {
+  height: 2rpx;
+  background: var(--line);
+  margin: var(--s3) 0;
+}
+
+/* ============================ 文字 ============================ */
+.muted { color: var(--muted); font-size: var(--fs-sub); }
+.lead { font-size: var(--fs-body); color: var(--muted); line-height: 1.7; }
+.section-title { font-size: var(--fs-body); font-weight: 700; margin: 4rpx 0 var(--s2); }
+.micro-note { font-size: var(--fs-micro); color: var(--muted); line-height: 1.6; }
+
+/* 段落头：序号牌 + 标题 */
+.sec-head { display: flex; align-items: center; gap: var(--s2); margin-bottom: 12rpx; }
+.sec-tile {
+  width: 52rpx;
+  height: 52rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--dye);
+  background: linear-gradient(180deg, #fffef9, #f2e9d5);
+  border: 2rpx solid #e0d4b8;
+  border-bottom-width: 5rpx;
+  border-radius: 12rpx;
+}
+.sec-head .section-title { margin: 0; font-size: var(--fs-title); }
+
+/* ============================ 按钮 ============================ */
+.btn {
+  background: var(--dye);
+  color: #fff;
+  border-radius: var(--r-md);
+  padding: 24rpx var(--s3);
+  min-height: var(--tap);
+  box-sizing: border-box;
+  text-align: center;
+  font-size: var(--fs-field);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.btn.gold { background: var(--gold); color: #2c1d02; }
+.btn.ghost { background: var(--card); color: var(--dye); border: 2rpx solid var(--dye); }
+.btn.danger { background: var(--card); color: var(--plus); border: 2rpx solid #eac9c4; }
+.btn.disabled { background: #d6d2c6; color: #f7f6f2; }
+.btn-block { width: 100%; box-sizing: border-box; }
+.btn-sm {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx var(--s3);
+  box-sizing: border-box;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  border-radius: var(--r-sm);
+  border: 2rpx solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.btn-sm.ghost { color: var(--dye); border-color: var(--dye); }
+.btn-sm.danger { color: var(--plus); border-color: #eac9c4; background: #fdf6f5; }
+.pressed { transform: translateY(2rpx); opacity: 0.85; }
+
+/* ============================ 选项 / 筹码 ============================ */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx var(--s3);
+  box-sizing: border-box;
+  border-radius: var(--r-pill);
+  border: 2rpx solid #ded8c8;
+  border-bottom-width: 5rpx;
+  background: linear-gradient(180deg, #ffffff, #f5f1e6);
+  box-shadow: inset 0 1rpx 0 #fff, 0 2rpx 4rpx rgba(20, 18, 10, 0.05);
+  font-size: var(--fs-field);
+  color: var(--ink);
+}
+.chip.on {
+  background: linear-gradient(180deg, var(--dye-lite), var(--dye));
+  color: #fff;
+  border-color: var(--dye-deep);
+  font-weight: 700;
+  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.24), 0 4rpx 10rpx rgba(14, 51, 92, 0.26);
+}
+.chip.on::after { content: "✓"; font-size: var(--fs-sub); font-weight: 700; }
+.chip.gold.on {
+  background: linear-gradient(180deg, #e2b451, var(--gold));
+  color: #2c1d02;
+  border-color: #a8781d;
+  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.35), 0 4rpx 10rpx rgba(168, 120, 29, 0.26);
+}
+
+/* ============================ 表单 ============================ */
+.field { margin-bottom: var(--s2); }
+.field-label { font-size: var(--fs-sub); color: var(--muted); margin-bottom: 8rpx; }
+.input,
+.picker {
+  background: var(--soft);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 20rpx var(--s3);
+  min-height: var(--tap);
+  box-sizing: border-box;
+  font-size: var(--fs-field);
+  line-height: 1.3;
+}
+
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.row-right { display: flex; justify-content: flex-end; }
+.grow { flex: 1; min-width: 0; }
+
+/* 净分：红=进分，绿=出分；符号由 fmtSigned 提供 */
+.net-pos { color: var(--plus); font-weight: 800; }
+.net-neg { color: var(--minus); font-weight: 800; }
+.net-zero { color: var(--muted); }
+
+/* ============================ 转账类别徽标 ============================
+   类别一律带中文标签，颜色只做装饰不承担唯一语义（避开红正绿负）。 */
+.tx { padding: 12rpx 0; border-bottom: 2rpx dashed var(--line); font-size: var(--fs-body); }
+.tx:last-child { border-bottom: none; }
+.tx-amount { flex: none; font-weight: 800; margin-left: 12rpx; font-variant-numeric: tabular-nums; }
+.tx-note { color: var(--muted); font-size: var(--fs-sub); }
+
+/* 提示块：状态用文字标签 + 色条表达，不用 emoji 图标 */
+.note-box {
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+  font-size: var(--fs-sub);
+  line-height: 1.7;
+  margin-top: var(--s2);
+}
+/* 提示块用整圈同色系描边 + 底色，不用彩色侧条（侧条是通用禁项） */
+.note-warn { background: #fdf3dd; color: #6a4708; border: 2rpx solid #ecd8a8; }
+.note-info { background: #eef3fa; color: var(--dye); border: 2rpx solid #cdddf1; }
+.note-must { background: #fdeeeb; color: #8f2418; border: 2rpx solid #eac9c4; }
+.note-tag {
+  display: inline-block;
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  color: #2c1d02;
+  background: var(--gold);
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+  margin-right: 10rpx;
+}
+
+/* ============================ 麻将牌面小图（固定鸡：幺鸡 / 八筒）============================ */
+.mini-tile {
+  width: 52rpx;
+  height: 68rpx;
+  flex: none;
+  border-radius: 10rpx;
+  background: linear-gradient(180deg, #fffef9, #f2e9d5);
+  border: 2rpx solid #e0d4b8;
+  border-bottom-width: 5rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--plus);
+}
+.mini-tile-8dot {
+  background-image:
+    radial-gradient(circle at 14rpx 10rpx, #8A1B17 0 3rpx, #16335C 3rpx 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 34rpx 10rpx, #16335C 0 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 14rpx 25rpx, #16335C 0 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 34rpx 25rpx, #8A1B17 0 3rpx, #16335C 3rpx 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 14rpx 40rpx, #8A1B17 0 3rpx, #16335C 3rpx 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 34rpx 40rpx, #16335C 0 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 14rpx 55rpx, #16335C 0 9rpx, rgba(0,0,0,0) 9rpx),
+    radial-gradient(circle at 34rpx 55rpx, #8A1B17 0 3rpx, #16335C 3rpx 9rpx, rgba(0,0,0,0) 9rpx),
+    linear-gradient(180deg, #fffef9 0%, #f7efdd 60%, #eee2c8 100%);
+  background-size: 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 44rpx 62rpx, 100% 100%;
+  background-position: center, center, center, center, center, center, center, center, 0 0;
+  background-repeat: no-repeat;
+}
+.cl-strong { color: var(--dye); font-weight: 800; }
+
+/* ============================ 幺鸡（一条）鸟形牌面 ============================
+   牌面上是图的用图、是字的用字：鸡=鸟形，胡/杠/杀报/人工=字牌。
+   鸟形用逐元素 fill 的 SVG（组级 fill 在开发者工具里不渲染）。 */
+.mj-bird {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA1MiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIj48cGF0aCBkPSJNMTcgMyBxMyAtMyA2IDAgcS0xIDMgLTMgMyBxLTIgMCAtMyAtM3oiIGZpbGw9IiNDMDM5MkIiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEyIiByPSI4IiBmaWxsPSIjMUU3QTQ1Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxMSIgcj0iMy40IiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMjIuNiIgY3k9IjExLjQiIHI9IjEuNSIgZmlsbD0iIzE2MzM1QyIvPjxwYXRoIGQ9Ik0yOCAxMyBsNiAyIC02IDJ6IiBmaWxsPSIjQzk5NjJFIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMzIiIHJ4PSI5LjUiIHJ5PSIxMyIgZmlsbD0iIzFFN0E0NSIvPjxwYXRoIGQ9Ik0xMiAyNiBxLTYgNiAtMSAxMiBxNiAzIDkgLTN6IiBmaWxsPSIjMkU5QjVCIi8+PHBhdGggZD0iTTE0IDQ0IHEtNSA1IC0yIDcgcTQgLTEgNyAtNXoiIGZpbGw9IiMyRTlCNUIiLz48cGF0aCBkPSJNMTYgNDcgbDEgNSBNMjIgNDcgbDEgNSIgc3Ryb2tlPSIjQzk5NjJFIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==");
+}
+.mj-bird.hand {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA1MiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIj48cGF0aCBkPSJNMTcgMyBxMyAtMyA2IDAgcS0xIDMgLTMgMyBxLTIgMCAtMyAtM3oiIGZpbGw9IiM4RDg2NzYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEyIiByPSI4IiBmaWxsPSIjOEQ4Njc2Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxMSIgcj0iMy40IiBmaWxsPSIjRjNGMUVDIi8+PGNpcmNsZSBjeD0iMjIuNiIgY3k9IjExLjQiIHI9IjEuNSIgZmlsbD0iIzE2MzM1QyIvPjxwYXRoIGQ9Ik0yOCAxMyBsNiAyIC02IDJ6IiBmaWxsPSIjQjRBQzk5Ii8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMzIiIHJ4PSI5LjUiIHJ5PSIxMyIgZmlsbD0iIzhEODY3NiIvPjxwYXRoIGQ9Ik0xMiAyNiBxLTYgNiAtMSAxMiBxNiAzIDkgLTN6IiBmaWxsPSIjQTY5RjhEIi8+PHBhdGggZD0iTTE0IDQ0IHEtNSA1IC0yIDcgcTQgLTEgNyAtNXoiIGZpbGw9IiNBNjlGOEQiLz48cGF0aCBkPSJNMTYgNDcgbDEgNSBNMjIgNDcgbDEgNSIgc3Ryb2tlPSIjQjRBQzk5IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==");
+}
+.mini-tile-bird {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA1MiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIj48cGF0aCBkPSJNMTcgMyBxMyAtMyA2IDAgcS0xIDMgLTMgMyBxLTIgMCAtMyAtM3oiIGZpbGw9IiNDMDM5MkIiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjEyIiByPSI4IiBmaWxsPSIjMUU3QTQ1Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxMSIgcj0iMy40IiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMjIuNiIgY3k9IjExLjQiIHI9IjEuNSIgZmlsbD0iIzE2MzM1QyIvPjxwYXRoIGQ9Ik0yOCAxMyBsNiAyIC02IDJ6IiBmaWxsPSIjQzk5NjJFIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMzIiIHJ4PSI5LjUiIHJ5PSIxMyIgZmlsbD0iIzFFN0E0NSIvPjxwYXRoIGQ9Ik0xMiAyNiBxLTYgNiAtMSAxMiBxNiAzIDkgLTN6IiBmaWxsPSIjMkU5QjVCIi8+PHBhdGggZD0iTTE0IDQ0IHEtNSA1IC0yIDcgcTQgLTEgNyAtNXoiIGZpbGw9IiMyRTlCNUIiLz48cGF0aCBkPSJNMTYgNDcgbDEgNSBNMjIgNDcgbDEgNSIgc3Ryb2tlPSIjQzk5NjJFIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg=="), linear-gradient(180deg, #fffef9, #f2e9d5);
+  background-size: 40rpx 52rpx, 100% 100%;
+  background-position: center, 0 0;
+  background-repeat: no-repeat;
+}
+
+/* ============================ 结算类别牌 ============================
+   与座位牌、鸡牌位同一套牌面语言；鸟形旁始终带文字，颜色/图形不单独承载语义。 */
+.tile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 52rpx;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  background: linear-gradient(180deg, #fffef9, #f2e9d5);
+  border: 2rpx solid #e0d4b8;
+  border-bottom-width: 5rpx;
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  color: var(--dye);
+  line-height: 1;
+  flex: none;
+  vertical-align: middle;
+  margin-right: 12rpx;
+}
+.tile-badge .tb-bird { width: 26rpx; height: 34rpx; }
+.tb-hu { color: #8f2418; border-color: #e6c8bf; background: linear-gradient(180deg, #fffaf8, #f9ece7); }
+.tb-gang { color: var(--dye); }
+.tb-chicken { color: var(--gold-ink); border-color: #e6cf9c; background: linear-gradient(180deg, #fffaf0, #f6e9c9); }
+.tb-shabao { color: #fff; border-color: #8f2418; background: linear-gradient(180deg, #c0392b, #96271c); }
+.tb-manual { color: var(--muted); border-color: #dcd7ca; background: linear-gradient(180deg, #fbfaf7, #eeece4); }
+
+/* ============================ 底部抽屉（加杠 / 报听 / 加特殊鸡）============================
+   动效只跑 transform/opacity，插入即落到终态、不依赖动画事件回传；
+   小程序 WXSS 无 prefers-reduced-motion 媒体查询，故把时长压在 240ms 内作等效降级。 */
+@keyframes mask-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  z-index: var(--z-mask);
+  background: rgba(14, 35, 64, 0.55);
+  animation: mask-in 200ms ease-out both;
+}
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: var(--z-sheet);
+  background: var(--card);
+  animation: sheet-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  border-top: 6rpx solid var(--gold);
+  padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));
+  box-shadow: 0 -10rpx 30rpx rgba(14, 35, 92, 0.28);
+}
+.sheet-head { display: flex; align-items: baseline; gap: var(--s2); margin-bottom: var(--s1); }
+.sheet-title { font-size: var(--fs-title); font-weight: 800; }
+.sheet-sub { font-size: var(--fs-sub); color: var(--muted); }
+.sheet-row {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: var(--tap); padding: 10rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+.sheet-row:last-of-type { border-bottom: none; }
+.sheet-label { font-size: var(--fs-field); font-weight: 700; }
+.sheet-ctrl { display: flex; align-items: center; gap: var(--s1); flex: none; }
+.step-btn {
+  width: var(--tap); height: var(--tap); flex: none;
+  border-radius: var(--r-sm); background: var(--soft);
+  border: 2rpx solid var(--line); color: var(--dye);
+  font-size: 44rpx; line-height: 84rpx; text-align: center;
+}
+.step-num {
+  width: 72rpx; text-align: center; flex: none;
+  font-size: var(--fs-hero); font-weight: 800; line-height: 1;
+  color: #8d8676; font-variant-numeric: tabular-nums;
+}
+.step-num.lit { color: var(--dye); }
+
+/* 整包深色只此一份，必须落在文件最后一行。
+   夹在中间的话，后面所有浅色规则会按 CSS 后加载优先把它整块盖掉，
+   深色会永远不生效且不报错；而本文件又是被五个页面 wxss 第一行 @import 进来的，
+   所以它的位置决定的是「app 规则之后、页面规则之前」这一整段。
+   页面里另有硬编码浅色的（index / table / record）下面还会各补一份页面级深色。 */
+@import "./app-wxa-auto-dark.wxss";

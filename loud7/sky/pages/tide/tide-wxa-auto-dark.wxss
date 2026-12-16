@@ -1,0 +1,37 @@
+/*
+页面级深色 · 潮汐页。
+@import "./tide-wxa-auto-dark.wxss";  ← 必须落在 tide.wxss 的**最后一行**。
+与天象页同源：主视觉翻成暗底，#df582e 强调色一个都不换。
+
+刻意不计入深色（别当漏项去「补」）：
+ 1. .tide-lg-dot / .tide-track-dot 的三个圆点色（#2f6fb8 / #f0a03c / #df582e）
+    必须与 tidechart.js 的 COLOR.low / high / now 逐字相同，
+    page.test.js 里有一条断言直接比这两个来源——换了就是两个页面对不上。
+ 2. 空状态（.page-blank）这一整套沙色渐变插画保持浅色：
+    它是整页背景的一张「明信片」，不是普通内容块，
+    和天象页三张插画卡保留浅色底板是同一个道理。
+ 3. 潮位曲线画布由 JS 重画（tidechart 传 theme），这里只管画布外面。
+ */
+@media (prefers-color-scheme: dark) {
+    .page { background: #161a1f; }
+
+    .card {
+        background: #1e232a;
+        border-color: rgba(255, 255, 255, 0.06);
+    }
+    .card-title { color: #e8eaee; }
+
+    .tide-hr { background: #2b3138; }
+
+    .hero-cd, .hero-u, .li-k, .tide-advice { color: #8b939c; }
+    .hero-h, .li-t, .li-h, .tide-track-t { color: #e8eaee; }
+    .tide-track-k { color: #8b939c; }
+
+    /* 极值时间轴那条 0~24 时的浅色细条，暗底上换成暗蓝 → 暗金 → 暗蓝 */
+    .tide-track-bar { background: linear-gradient(90deg, #1b2f4a 0%, #3a2b1d 50%, #1b2f4a 100%); }
+
+    .tide-li, .tide-col + .tide-col, .tide-col-head { border-color: #2b3138; }
+    .tide-col-head { color: #e8eaee; }
+
+    .tide-empty { color: #8b939c; }
+}

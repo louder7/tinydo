@@ -1,0 +1,66 @@
+/*
+页面级深色 · 卡路里记录页。
+@import "./history-wxa-auto-dark.wxss";  ← 必须落在 history.wxss 的**最后一行**。
+food 两页（history / pick）没有任何公共 wxss 可 import，本页与 pick 那份各写一份，
+重复的只有 .page / .search-bar / .panel / .btn / 放大镜 / 搜索提示这几个同名类。
+保留：.today-card 的橙渐变与 .fab.primary / .mt.on 的橙底白字——
+      它们是这一页最显眼的两个动作入口，暗底上橙色比浅色更该留着，
+      白色压在 #df582e 上是 4.3:1，本来就够读。
+ */
+@media (prefers-color-scheme: dark) {
+    .page { background: #14161b; }
+
+    .loading { color: #8f96a0; }
+
+    /* 底部「分享今日」原来是白底橙字，暗底上改成深灰底 + 提亮橙字 */
+    .share-btn { background: #2a2e37; color: #f08a5c; }
+
+    /* 分组标题 / 历史标题：左侧竖条保留品牌橙，字提亮 */
+    .group-title { color: #e2d6c8; }
+    .history-title { color: #cfc4b8; border-left-color: #6b5f52; }
+
+    .meal-card { background: #1c1f26; }
+    .meal-time, .meal-tag { color: #cfc4b8; }
+    .meal-kcal { color: #f08a5c; }
+    .meal-foods { color: #8f96a0; }
+    .meal-del { color: #7e8790; }
+
+    .day-head { color: #8b8f96; border-bottom-color: #282c34; }
+    .day-kcal { color: #e0a06a; }
+
+    .empty-title { color: #cfc4b8; }
+    .empty-sub { color: #8f96a0; }
+
+    .vd-label { color: #e2d6c8; }
+    .vd-sub { color: #8f96a0; }
+    .vd-back { color: #f08a5c; }
+
+    /* 搜索入口：浅色下是白底 + 橙描边，暗底上换成深底 + 压暗的橙描边，
+       描边别跟着字一起提亮，否则整块变成一块亮橙 */
+    .search-bar {
+        background: #1c1f26;
+        border-color: #5a4235;
+        box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.36);
+    }
+    .search-lead { color: #e6e2dd; }
+    .search-meta { color: #8f96a0; }
+    .sh-hint { color: #7e8790; }
+    .sh-manual { color: #e0a06a; }
+
+    .panel { background: #1c1f26; }
+    .panel-title { color: #8f96a0; }
+    .panel-sum { color: #f08a5c; }
+
+    .item { border-bottom-color: #282c34; }
+    .item-name { color: #e6e2dd; }
+    .item-del { color: #7e8790; border-color: #3a3f48; }
+    .weight, .kcal { color: #8f96a0; }
+    .win, .kin { color: #e6e2dd; }
+    .win.bad, .kin.bad { color: #e8736a; }
+    .item-kcal { color: #f08a5c; }
+    .item-flag, .item-err { color: #e8736a; }
+
+    /* 保存键在浅色下刻意低调（白底橙字描边），深色下照旧低调，只换底字色 */
+    .btn.primary { background: #23262e; color: #e0a06a; border-color: #5a4235; }
+    .add-tip { color: #7e8790; }
+}

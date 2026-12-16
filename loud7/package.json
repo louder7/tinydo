@@ -1,0 +1,8 @@
+{
+  "name": "tinydo-mini-program",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:tide": "node tests/sky/build_tide_stations.js"
+  }
+}

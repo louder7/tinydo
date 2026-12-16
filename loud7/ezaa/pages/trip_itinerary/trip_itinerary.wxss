@@ -1,0 +1,62 @@
+@import "../../styles/travel.wxss";
+.itinerary-page { padding: 0 0 30rpx; position: relative; }
+/* 整页底图：海边度假图（产品主给，2026-10-04）。`position: fixed` 铺满视口，
+   页面滚动时它不动，所以四个二级页看到的都是同一片海。
+   `pointer-events: none`——它只是底纹，不能吃掉下面的点击。
+   贴图在 build_art.py 里已整体压 alpha 0.30，这里**不再叠 opacity**：
+   叠两层等于压到 0.09，图会几乎看不见。 */
+.page-bg { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* 底图靠 `z-index: -1` 沉到内容后面。**不要**改成 `.itinerary-page > *:not(.page-bg)`
+   去抬内容：wxss 编译器不接受 `*` 通配符（实测只加一条 `.x > * {}` 就报
+   「编译 .wxss 文件错误」，`:not()` 本身没问题），而且报错是整包级的——
+   ezaa 八个页面样式一起挂，表现为点旅行没反应、其余板块白屏。 */
+.page-title { font-size: 38rpx; font-weight: 700; padding: 30rpx 28rpx 20rpx; background: #fff; }
+.cover-section { position: relative; height: 280rpx; background: #dce9e5; margin-bottom: 12rpx; overflow: hidden; }
+.cover-preview, .cover-placeholder { display: block; width: 100%; height: 100%; }
+.cover-placeholder { display: flex; align-items: center; justify-content: center; color: #617a72; font-size: 28rpx; }
+.cover-action { position: absolute; right: 24rpx; bottom: 20rpx; margin: 0; padding: 0 24rpx; height: 64rpx; line-height: 64rpx; background: #fff; color: #db6846; font-size: 24rpx; border-radius: 18rpx; }
+.cover-action::after, .stop-icon::after, .stop-omit::after, .add-stop::after, .add-day::after { border: 0; }
+.details-section, .days-section { background: #fff; padding: 24rpx 28rpx 30rpx; margin-bottom: 12rpx; }
+.field { min-width: 0; }
+.field-row { display: flex; gap: 20rpx; margin-top: 20rpx; }
+.field-row .field { flex: 1; min-width: 0; }
+.field-label { font-size: 23rpx; color: #81766b; font-weight: 600; margin-bottom: 10rpx; }
+.field-value { font-size: 28rpx; color: #45413c; min-height: 60rpx; line-height: 60rpx; }
+.field-hint { margin-top: 16rpx; font-size: 22rpx; line-height: 1.5; }
+.section-title { font-size: 30rpx; font-weight: 700; margin-bottom: 16rpx; }
+.day-card { padding: 20rpx 0 4rpx; border-bottom: 1rpx solid #f2eae0; }
+.day-card:last-of-type { border-bottom: 0; }
+.day-invalid { background: #fdf3f1; box-shadow: 0 0 0 2rpx #f0c6bd inset; border-radius: 28rpx; padding: 20rpx 16rpx 8rpx; }
+.day-head { display: flex; align-items: center; gap: 14rpx; margin-bottom: 6rpx; }
+.day-head picker { flex: 0 0 auto; }
+.day-head-space { flex: 1; min-width: 0; }
+.day-del { flex: 0 0 auto; padding: 0 8rpx; color: #a45b4d; font-size: 23rpx; line-height: 52rpx; }
+.day-del::after { border: 0; }
+.day-select { min-width: 220rpx; color: #45413c; font-weight: 600; }
+.day-select.select-invalid { background: #fbe1da; color: #b0392a; }
+.day-date { flex: 1; font-size: 27rpx; font-weight: 600; color: #db6846; }
+.range-flag { flex: 0 0 auto; font-size: 22rpx; color: #b0392a; font-weight: 600; }
+.day-empty { font-size: 24rpx; padding: 8rpx 0 4rpx; }
+.select { box-sizing: border-box; height: 72rpx; line-height: 72rpx; padding: 0 24rpx; background: #faf6f0; border-radius: 18rpx; font-size: 26rpx; text-align: center; }
+.stop-row { display: flex; align-items: center; gap: 14rpx; min-height: 84rpx; border-bottom: 1rpx solid #f2eae0; }
+.stop-row:last-of-type { border-bottom: 0; }
+.stop-index { flex: 0 0 40rpx; width: 40rpx; height: 40rpx; line-height: 40rpx; border-radius: 50%; background: #fff0e5; color: #db6846; font-size: 22rpx; font-weight: 600; text-align: center; }
+.stop-main { flex: 1 1 auto; min-width: 0; }
+.stop-name { display: flex; align-items: center; font-size: 27rpx; color: #45413c; min-width: 0; }
+.stop-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stop-addr { font-size: 21rpx; color: #a2978b; margin-top: 2rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { font-size: 19rpx; border-radius: 6rpx; padding: 2rpx 8rpx; font-weight: 400; }
+.tag.map { flex: 0 0 auto; margin-right: 8rpx; background: #eef5ff; color: #3a5fa8; }
+.stop-actions { display: flex; align-items: center; gap: 8rpx; flex: 0 0 auto; }
+.stop-icon { flex: 0 0 auto; width: 52rpx; height: 52rpx; line-height: 52rpx; text-align: center; background: #fff0e5; color: #db6846; font-size: 28rpx; border-radius: 18rpx; }
+.stop-icon.is-disabled { opacity: 0.35; }
+.stop-omit { flex: 0 0 auto; padding: 0 6rpx; color: #a45b4d; font-size: 23rpx; line-height: 52rpx; }
+.add-stop-row { display: flex; align-items: center; gap: 12rpx; margin: 16rpx 0 10rpx; }
+.stop-input-wrap { flex: 1 1 auto; min-width: 0; }
+.stop-input { box-sizing: border-box; width: 100%; height: 76rpx; padding: 0 20rpx; background: #faf6f0; border-radius: 18rpx; font-size: 26rpx; }
+.add-stop { flex: 0 0 auto; height: 76rpx; line-height: 76rpx; padding: 0 22rpx; text-align: center; border-radius: 18rpx; background: #fff0e5; color: #db6846; font-size: 25rpx; font-weight: 600; }
+.add-stop.add-map { background: #eef5ff; color: #3a5fa8; }
+.add-day-row { margin-top: 22rpx; }
+.itinerary-page .add-day { margin: 0; width: 100%; height: 76rpx; line-height: 76rpx; padding: 0; border-radius: 18rpx; background: #fff0e5; color: #db6846; font-size: 25rpx; font-weight: 600; }
+.save-bar { position: sticky; bottom: 0; padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom)); background: #fff9f3; }
+.itinerary-page .save-bar .button { margin: 0; width: 100%; }

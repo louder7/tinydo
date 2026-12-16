@@ -1,0 +1,98 @@
+<view class="page settlement-page">
+  <image class="page-bg" src="/ezaa/assets/trip-seaside.png" mode="aspectFill" />
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <block wx:else>
+    <view class="strategy-block">
+      <view class="strategy-row">
+        <view>结算策略</view>
+        <picker mode="selector" range="{{strategyNames}}" value="{{strategyIndex}}" bindchange="onStrategyChange"><view class="strategy-value">{{strategyName}} <text>›</text></view></picker>
+      </view>
+      <view wx:if="{{exactFallback}}" class="strategy-note subtle">参与结算的人数较多，最少转账已按快速结算给出（结果通常同样很少，但不保证理论最少）。</view>
+    </view>
+
+    <view class="banner">
+      <view class="banner-stats">
+        <view class="banner-stat"><view class="banner-num">{{banner.memberCount}}</view><view class="banner-label">同行人数</view></view>
+        <view class="banner-stat"><view class="banner-num">{{banner.billCount}}</view><view class="banner-label">账单数</view></view>
+        <view class="banner-stat wide"><view class="banner-num">{{banner.totals.length ? banner.totals[0] : '0'}}</view><view class="banner-label">支出总额</view></view>
+      </view>
+      <view wx:if="{{banner.totals.length > 1}}" class="banner-extra">其他币种：{{banner.totals[1]}}<text wx:if="{{banner.totals.length > 2}}"> 等</text></view>
+      <view class="banner-actions"><view class="copy-link" bindtap="copyAll">复制转账清单</view><view class="refresh-hint">下拉可刷新</view></view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">每人分摊明细</view>
+      <view wx:if="{{!settlementGroups.length}}" class="subtle">✨ 当前账务已平衡</view>
+      <view wx:for="{{settlementGroups}}" wx:for-item="group" wx:key="currency" class="currency-block">
+        <view class="currency-line">{{group.currency}} · 有效支出 {{group.expenseCount}} 笔 / {{group.expenseTotalText}}</view>
+        <view wx:for="{{group.people}}" wx:for-item="person" wx:key="memberId" class="person-row">
+          <view class="person-avatar">{{person.avatarText}}</view>
+          <view class="person-name">{{person.name}}</view>
+          <view class="person-balance {{person.balanceClass}}"><text class="direction">{{person.directionText}}</text> {{person.amountText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        我的支付记录
+        <text wx:if="{{pendingCount}}" class="count-chip chip-pending">{{pendingCount}} 笔未完成</text>
+        <text wx:if="{{paidCount}}" class="count-chip chip-paid">{{paidCount}} 笔已结清</text>
+      </view>
+      <view wx:if="{{!myDues.length && !myReceivables.length && !myRecords.length}}" class="subtle">暂无与你相关的待付或已付记录</view>
+
+      <view wx:if="{{myDues.length}}" class="record-group">我要付</view>
+      <view wx:for="{{myDues}}" wx:key="key" class="pay-row row-pending" data-key="{{item.key}}" bindtap="toggleDue">
+        <view class="pay-mark mark-pending">✗</view>
+        <view class="record-avatar">{{item.toAvatar}}</view>
+        <view class="record-copy">
+          <view class="record-name">转给 {{item.toName}}</view>
+          <view class="record-status status-pending">未支付 · 点按标记已付</view>
+        </view>
+        <view class="record-amount owes-color">{{item.payText}}</view>
+      </view>
+
+      <view wx:if="{{myReceivables.length}}" class="record-group">我要收</view>
+      <view wx:for="{{myReceivables}}" wx:key="key" class="pay-row row-pending" data-key="{{item.key}}" bindtap="toggleReceive">
+        <view class="pay-mark mark-pending">✗</view>
+        <view class="record-avatar">{{item.fromAvatar}}</view>
+        <view class="record-copy">
+          <view class="record-name">{{item.fromName}} 转我</view>
+          <view class="record-status status-pending">未收款 · 点按标记已收</view>
+        </view>
+        <view class="record-amount receives-color">{{item.payText}}</view>
+      </view>
+
+      <view wx:if="{{myRecords.length}}" class="record-group">已结清</view>
+      <view wx:for="{{myRecords}}" wx:key="id" class="pay-row row-paid" data-id="{{item.id}}" bindtap="onDoneTap">
+        <view class="pay-mark mark-paid">✓</view>
+        <view class="record-avatar">{{item.avatarText}}</view>
+        <view class="record-copy">
+          <view class="record-name">{{item.direction === '应付' ? '已转给 ' + item.toName : item.fromName + ' 已转我'}}</view>
+          <view class="record-status status-paid">已付清<text wx:if="{{item.timeText}}"> · {{item.timeText}}</text></view>
+        </view>
+        <view class="record-amount amount-paid">{{item.payText}}</view>
+      </view>
+
+      <view class="record-hint subtle">未完成的用红叉标出，点一下即可标记已付/已收；已完成的用绿勾标出，本人或组织者可以点按取消标记。</view>
+    </view>
+
+    <view class="rules-entry" bindtap="openRules">
+      <view class="lead">计算规则说明</view>
+      <view class="chevron">展开 ›</view>
+    </view>
+  </block>
+</view>
+
+<view class="sheet-mask" wx:if="{{rulesOpen}}" bindtap="closeRules" catchtouchmove="noop"></view>
+<view class="sheet" wx:if="{{rulesOpen}}" catchtouchmove="noop">
+  <view class="sheet-head">
+    <view class="sheet-title">计算规则说明</view>
+    <view class="sheet-close" bindtap="closeRules">关闭</view>
+  </view>
+  <view class="sheet-body">
+    <view class="rule-item"><text class="rule-lead">均摊与余额</text>：每笔账单按参与人均摊，余额 = 已付 − 应承担，收入和转账一并计入；不同币种分开结算，互不抵消。</view>
+    <view class="rule-item"><text class="rule-lead">三种结算方式</text>：快速结算——欠得最多的付给应收最多的，笔数通常已最少；最少转账——先拆出内部能抵清的小圈子再结算，保证笔数理论最少；队长代收——所有人只和组织者一人转账，最不容易转错。</view>
+    <view class="rule-item"><text class="rule-lead">标记已付清</text>：只是记录，不发起真实转账；标记后如账务再变动，未匹配的记录会重新出现在待付中。</view>
+  </view>
+</view>

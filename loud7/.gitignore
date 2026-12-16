@@ -1,0 +1,9 @@
+# 小事一下本地开发文件
+node_modules/
+miniprogram_npm/
+project.private.config.json
+.cloudbase/
+.workbuddy/
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,19 @@
+/* Only imported by the three top-level pages. */
+page { background: #fff9f0; }
+.tiny-page { color: #513b2e; padding: 34rpx 30rpx 48rpx; box-sizing: border-box; }
+.tiny-card { background: #fffdf9; border: 1rpx solid #f0e4d5; border-radius: 30rpx; padding: 30rpx; box-shadow: 0 8rpx 24rpx rgba(121, 78, 35, .035); }
+.tiny-title { font-size: 42rpx; font-weight: 700; }
+.tiny-sub { color: #a18c7a; font-size: 25rpx; line-height: 1.6; margin: 12rpx 0 30rpx; }
+.tiny-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.tiny-heading { font-size: 29rpx; font-weight: 600; }
+.tiny-note { font-size: 23rpx; line-height: 1.6; color: #a18c7a; }
+.tiny-primary { background: #e8673a; color: #fff; border: 0; border-radius: 22rpx; font-size: 28rpx; font-weight: 600; line-height: 84rpx; margin-top: 28rpx; width: 100%; }
+.tiny-primary::after, .tiny-plain::after { border: 0; }
+.tiny-plain { padding: 0; margin: 0; background: transparent; color: #d65d33; font-size: 25rpx; line-height: 1.6; border: 0; width: auto; min-width: 0; flex-shrink: 0; }
+.tiny-input { background: #fff6e9; border: 1rpx solid #f2e6d6; border-radius: 18rpx; padding: 20rpx 22rpx; box-sizing: border-box; font-size: 27rpx; width: 100%; }
+.tiny-label { font-size: 24rpx; color: #917864; margin: 24rpx 0 12rpx; }
+.tiny-empty { padding: 36rpx 12rpx; text-align: center; color: #a18c7a; font-size: 26rpx; line-height: 1.8; }
+
+/* 必须落在最后一行：夹在中间的 @import 会被后面所有浅色规则整块盖掉，
+   深色不报错、只是永远不生效。 */
+@import "./tinydo-wxa-auto-dark.wxss";

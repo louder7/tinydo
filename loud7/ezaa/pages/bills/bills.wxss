@@ -1,0 +1,44 @@
+@import "../../styles/travel.wxss";
+.bills-page { padding: 24rpx 0 30rpx; position: relative; }
+/* 整页底图：海边度假图（产品主给，2026-10-04）。`position: fixed` 铺满视口，
+   页面滚动时它不动，所以四个二级页看到的都是同一片海。
+   `pointer-events: none`——它只是底纹，不能吃掉下面的点击。
+   贴图在 build_art.py 里已整体压 alpha 0.30，这里**不再叠 opacity**：
+   叠两层等于压到 0.09，图会几乎看不见。 */
+.page-bg { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* 底图靠 `z-index: -1` 沉到内容后面。**不要**改成 `.bills-page > *:not(.page-bg)`
+   去抬内容：wxss 编译器不接受 `*` 通配符（实测只加一条 `.x > * {}` 就报
+   「编译 .wxss 文件错误」，`:not()` 本身没问题），而且报错是整包级的——
+   ezaa 八个页面样式一起挂，表现为点旅行没反应、其余板块白屏。 */
+.new-bill { display: flex; align-items: center; gap: 18rpx; margin: 0 24rpx 20rpx; background: #db6846; color: #fff; border-radius: 30rpx; padding: 26rpx 28rpx; }
+.new-bill-icon { font-size: 40rpx; }
+.new-bill-copy { flex: 1; min-width: 0; }
+.new-bill-title { font-size: 32rpx; font-weight: 700; }
+.new-bill-subtle { font-size: 22rpx; opacity: 0.85; margin-top: 4rpx; }
+.new-bill-plus { font-size: 44rpx; font-weight: 300; }
+.bill-list { margin: 0 24rpx; }
+.empty-bills { background: #fff; border-radius: 28rpx; padding: 40rpx 24rpx; text-align: center; }
+.bill-card { background: #fff; border-radius: 28rpx; padding: 20rpx 24rpx 16rpx; margin-bottom: 14rpx; border-left: 6rpx solid #f47e59; }
+.bill-card.income { border-left-color: #37856b; }
+.bill-card.transfer { border-left-color: #547fab; }
+.bill-top { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.bill-category { font-size: 27rpx; font-weight: 700; color: #34302d; }
+.bill-amount { font-size: 30rpx; font-weight: 700; }
+.bill-card.income .bill-amount { color: #37856b; }
+.bill-card.transfer .bill-amount { color: #547fab; }
+.bill-strip { margin-top: 12rpx; background: #faf6f0; border-radius: 18rpx; padding: 10rpx 16rpx; font-size: 23rpx; line-height: 1.5; }
+.bill-card.expense .bill-strip { background: #fff2e9; }
+.bill-card.income .bill-strip { background: #eaf6ee; }
+.bill-card.transfer .bill-strip { background: #eef5ff; }
+.strip-strong { font-weight: 700; color: #45413c; }
+.strip-muted { color: #7d8582; }
+.revoked-section { margin: 26rpx 24rpx 0; }
+.revoked-title { font-size: 24rpx; color: #a2978b; font-weight: 600; margin-bottom: 10rpx; }
+.revoked-row { display: flex; align-items: center; justify-content: space-between; min-height: 68rpx; border-bottom: 1rpx dashed #e5e8e6; font-size: 24rpx; color: #a2978b; }
+.revoked-amount { text-decoration: line-through; }
+.record-swipe { position: relative; overflow: hidden; margin-bottom: 14rpx; }
+.bill-card { transition: transform 160ms ease; }
+.bill-card.swiped { transform: translateX(-140rpx); }
+.bills-page .swipe-revoke { position: absolute; right: 0; top: 0; bottom: 0; width: 140rpx; margin: 0; padding: 0; background: #bd3434; color: #fff; border-radius: 0 12rpx 12rpx 0; display: flex; align-items: center; justify-content: center; font-size: 27rpx; }
+
+.new-bill { background: linear-gradient(110deg, #ff9068, #ff7d58); }

@@ -1,0 +1,61 @@
+<view class="page">
+  <view class="trips-heading">
+    <view class="title">🧳 我的旅行</view>
+    <button class="help-action" bindtap="showHelp">💡 帮助</button>
+  </view>
+
+  <view class="create-section">
+    <view class="travel-decoration"><image src="/ezaa/assets/travel-decor.png" mode="aspectFit" /></view>
+    <view class="section-label">🌤️ 开启一段旅行</view>
+    <input class="input" placeholder="旅行名称" value="{{tripName}}" bindinput="onTripNameInput" />
+    <view class="button create-button" bindtap="createTrip">
+      {{creating ? '创建中...' : '＋ 创建旅行'}}
+    </view>
+  </view>
+
+  <view class="section trip-list">
+    <view wx:if="{{loading}}" class="subtle">加载中...</view>
+    <view wx:elif="{{trips.length === 0}}" class="empty-trips">还没有旅行，取个名字开始吧。</view>
+    <view wx:else>
+      <view
+        wx:for="{{trips}}"
+        wx:key="_id"
+        class="trip-item"
+        hover-class="trip-item-press"
+        hover-stay-time="80"
+        data-trip-id="{{item._id}}"
+        bindtap="openTrip"
+      >
+        <view class="row">
+          <view class="trip-copy">
+            <view class="trip-name-row">
+              <view class="trip-name">{{item.name}}</view>
+              <view wx:if="{{item.status}}" class="trip-status status-{{item.status.key}}">{{item.status.emoji}} {{item.status.text}}</view>
+            </view>
+            <view wx:if="{{item.itinerary && item.itinerary.destination}}" class="subtle">{{item.itinerary.destination}}</view>
+            <view class="subtle">{{item.memberCount}} 人 · {{item.recordCount}} 笔记录</view>
+          </view>
+          <view class="trip-arrow">›</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{helpOpen}}" bindtap="closeHelp" catchtouchmove="noop"></view>
+<view class="sheet" wx:if="{{helpOpen}}" catchtouchmove="noop">
+  <view class="sheet-head">
+    <view class="sheet-title">旅行分账怎么用</view>
+    <view class="sheet-close" bindtap="closeHelp">关闭</view>
+  </view>
+  <view class="sheet-body">
+    <view class="step-row" wx:for="{{helpSteps}}" wx:key="no">
+      <view class="step-no">{{item.no}}</view>
+      <view class="step-copy">
+        <view class="step-name">{{item.name}}</view>
+        <view class="step-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="sheet-note">退出旅行后历史账务保留；用同一个微信再次加入，原来的身份和账目都在。封面与行程进旅行页再补。</view>
+  </view>
+</view>

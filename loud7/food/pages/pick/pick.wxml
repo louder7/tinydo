@@ -1,0 +1,59 @@
+<view class="page">
+  <!-- ① 记到哪一天：这一餐属于谁 -->
+  <view class="block">
+    <view class="block-title">记到哪一天</view>
+    <picker mode="date" value="{{addDate}}" start="{{dateMin}}" end="{{dateMax}}" bindchange="onAddDate">
+      <view class="date-face">
+        <text class="date-value">{{addDateLabel}}</text>
+        <text class="date-arrow">›</text>
+      </view>
+    </picker>
+    <!-- 限制要说明白：picker 的 start/end 只是不给看选不了的日期，
+         不会解释「为什么没有更早的那天」。 -->
+    <view class="date-note">{{addDateNote}}</view>
+  </view>
+
+  <!-- ② 早/午/晚/加餐 -->
+  <view class="block">
+    <view class="block-title">这是哪一餐</view>
+    <view class="mealtype">
+      <view class="mt {{mealType===item.type ? 'on' : ''}}" wx:for="{{types}}" wx:key="type" data-type="{{item.type}}" bindtap="onMealType">{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- ③ 搜食物：这一页的高频动作，放最上面 -->
+  <view class="block search-block">
+    <view class="block-title">搜食物</view>
+    <view class="search-bar">
+      <input class="search-input" type="text" placeholder="如：米饭、热干面" placeholder-class="search-ph" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" focus="{{true}}" />
+      <view class="search-go">
+        <view class="glass-ring"></view>
+        <view class="glass-handle"></view>
+      </view>
+    </view>
+    <view class="search-hint">
+      <text class="sh-hint">营养库 {{libSize}} 条，先搜搜看</text>
+      <text class="sh-manual" bindtap="onCustom">搜不到，手动填 ›</text>
+    </view>
+  </view>
+
+  <!-- 候选结果 -->
+  <view wx:if="{{searched}}" class="panel">
+    <block wx:if="{{results.length}}">
+      <view class="hit" wx:for="{{results}}" wx:key="name" data-index="{{index}}" bindtap="onPick">
+        <view class="hit-copy">
+          <view class="hit-name">{{item.name}}</view>
+          <view class="hit-meta">{{item.kcal}} kcal/100g · 蛋白 {{item.proteinG}}g · 脂肪 {{item.fatG}}g · 碳水 {{item.carbG}}g</view>
+        </view>
+        <view class="hit-add">＋</view>
+      </view>
+    </block>
+    <view wx:else class="miss">
+      <view class="miss-text">库里没有「{{keyword}}」</view>
+      <view class="miss-act" bindtap="onCustom">手动添加，自己填热量 ›</view>
+    </view>
+  </view>
+  <view wx:else class="tip">选一样食物就回记录页，可以继续加。</view>
+
+  <view class="add-tip">热量按营养库每 100g 换算；估算仅供参考，不替代专业营养/医疗建议。</view>
+</view>

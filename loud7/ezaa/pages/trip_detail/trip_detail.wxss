@@ -1,0 +1,43 @@
+@import "../../styles/travel.wxss";
+.trip-page { padding: 0 0 36rpx; }
+.trip-hero { position: relative; background: #f47e59; color: #fff; overflow: hidden; }
+.hero-cover { display: block; width: 100%; }
+.hero-placeholder { height: 380rpx; background: linear-gradient(180deg, #ee7d55, #db6846); }
+.hero-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 70rpx 30rpx 28rpx; background: linear-gradient(180deg, rgba(20, 24, 26, 0), rgba(20, 24, 26, 0.6)); }
+.hero-name { font-size: 46rpx; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.hero-meta { font-size: 24rpx; opacity: 0.94; margin-top: 10rpx; }
+.hero-status { display: inline-flex; align-items: center; font-size: 22rpx; font-weight: 600; color: #fff; background: rgba(20, 24, 26, 0.45); border-radius: 999rpx; padding: 8rpx 20rpx; margin-bottom: 14rpx; }
+.hero-status.status-active { background: rgba(233, 104, 73, 0.95); }
+.cover-edit { position: absolute; right: 24rpx; top: 24rpx; background: rgba(255, 255, 255, 0.92); color: #c45e42; font-size: 22rpx; border-radius: 18rpx; padding: 10rpx 20rpx; }
+.menu-grid { display: flex; flex-wrap: wrap; gap: 18rpx; padding: 22rpx 24rpx 0; }
+.menu-tile { box-sizing: border-box; flex: 0 0 calc((100% - 18rpx) / 2); background: #fff; border-radius: 36rpx; padding: 32rpx 30rpx; min-height: 270rpx; animation: tileIn 0.34s ease-out backwards; }
+.menu-tile:nth-child(2) { animation-delay: 0.07s; }
+.menu-tile:nth-child(3) { animation-delay: 0.14s; }
+.menu-tile:nth-child(4) { animation-delay: 0.21s; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(26rpx); } to { opacity: 1; transform: translateY(0); } }
+.tile-press { transform: scale(0.97); opacity: 0.92; }
+.tile-title { font-size: 33rpx; font-weight: 700; color: #34302d; }
+.tile-avatars { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 18rpx; }
+.tile-avatar { width: 58rpx; height: 58rpx; border-radius: 50%; background: #fff0e5; color: #db6846; font-weight: 700; font-size: 24rpx; text-align: center; line-height: 58rpx; }
+.tile-count-row { display: flex; align-items: baseline; gap: 8rpx; margin-top: 16rpx; font-size: 22rpx; color: #a2978b; }
+.tile-count { font-size: 48rpx; font-weight: 800; color: #db6846; line-height: 1; }
+.tile-bignum { font-size: 44rpx; font-weight: 800; color: #db6846; line-height: 1.2; margin-top: 16rpx; }
+.tile-line { display: flex; justify-content: space-between; align-items: center; gap: 14rpx; margin-top: 18rpx; font-size: 26rpx; }
+.tile-strong { font-weight: 600; color: #45413c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-amount { flex: 0 0 auto; font-weight: 700; color: #db6846; }
+.tile-sub { font-size: 22rpx; color: #a2978b; margin-top: 12rpx; }
+
+.hero-placeholder { background: linear-gradient(145deg, #dbeef2, #edf4e9 52%, #ffe7cd); }
+.trip-hero.no-cover .hero-overlay { color: #45413c; background: linear-gradient(180deg, rgba(255,249,243,0), rgba(255,249,243,.95)); }
+.menu-tile:nth-child(1) { background: #eaf6ee; }
+.menu-tile:nth-child(2) { background: #fff0ea; }
+.menu-tile:nth-child(3) { background: #eef5ff; }
+.menu-tile:nth-child(4) { background: #fff2d8; }
+
+/* ── 陪伴插画卡：瓷贴网格下方那张看地图的云 ──
+   **底色必须偏暖**（#fffbf7→#fdeadb 竖向渐变），不能压纯白：
+   云体本身就是米白（抠白时主体最亮点 min(r,g,b)=249 刚保住），
+   压纯白上整朵云会糊掉、只剩一圈极淡的轮廓。跟 sky 那条
+   「跟主视觉走浅色」是同一个道理的延伸。 */
+.trip-companion { margin: 20rpx 24rpx 0; border-radius: 36rpx; overflow: hidden; background: linear-gradient(180deg, #fffbf7 0%, #fff3ea 58%, #fdeadb 100%); padding: 20rpx 0 12rpx; }
+.trip-companion-art { display: block; width: 440rpx; margin: 0 auto; }

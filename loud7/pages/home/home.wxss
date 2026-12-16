@@ -1,0 +1,68 @@
+page { background: #fff9f3; }
+.home { color: #34302d; padding-bottom: 38rpx; overflow: hidden; }
+.hero { position: relative; height: 300rpx; padding: 38rpx 42rpx 0; box-sizing: border-box; background: linear-gradient(135deg, #fff3e3 0%, #fff9f3 65%); }
+.hero-halo { position: absolute; width: 350rpx; height: 350rpx; border-radius: 50%; background: radial-gradient(circle, #ffe5c7, rgba(255,229,199,0)); right: -60rpx; top: -65rpx; }
+.hero-copy { position: relative; z-index: 2; }
+.eyebrow { font-size: 21rpx; color: #a08978; letter-spacing: 3rpx; margin-bottom: 12rpx; }
+.brand-name { font-size: 72rpx; font-weight: 800; letter-spacing: -3rpx; line-height: 1.1; color: #2c2c2b; }
+.brand-dot { color: #ff865b; margin-left: 6rpx; }
+.slogan { color: #87786b; font-size: 26rpx; margin-top: 18rpx; }
+.art { position: relative; overflow: hidden; pointer-events: none; }
+/* .art-sheet 只剩 hero 用：那张 lifestyle-clay 是三格拼图，要 300% 宽做偏移裁切。
+   四张工具卡已换成各自的通铺插画，不再走这个偏移。 */
+.art-sheet { position: absolute; top: -6%; width: 300%; max-width: none; }
+.mascot { left: 0; }.tools { position: relative; padding: 0 30rpx; }
+.section-row { display: flex; align-items: center; justify-content: space-between; padding: 0 10rpx; margin: 0 0 22rpx; }.section-title { font-size: 29rpx; font-weight: 600; }.section-note { color: #b1a092; font-size: 20rpx; }
+.tool { position: relative; display: block; overflow: hidden; min-height: 290rpx; margin-bottom: 24rpx; padding: 32rpx; box-sizing: border-box; border-radius: 46rpx; border: 2rpx solid rgba(255,255,255,.9); box-shadow: 0 10rpx 32rpx rgba(157,110,73,.055); }
+.travel { background: linear-gradient(115deg, #fffdf8 0%, #fff7e9 53%, #eaf3f5 100%); }.mahjong { background: linear-gradient(115deg, #fffdf9 0%, #fff3e9 52%, #ffe6d9 100%); }.food { background: linear-gradient(115deg, #fffdf6 0%, #fff2e6 52%, #eaf7ee 100%); }.sky { background: linear-gradient(115deg, #fbfcff 0%, #eef1fa 52%, #e6ecf8 100%); }
+.tool-copy { position: relative; z-index: 2; width: 58%; }
+.tool-name { font-size: 37rpx; font-weight: 700; letter-spacing: 1rpx; }
+.tool-desc { font-size: 23rpx; color: #948779; line-height: 1.7; margin-top: 12rpx; }
+/* 橙字和箭头挪到卡片右上角。原先它们在左下角的文案流里，
+   而通铺插画的地面/主体正好压在那儿——「分一下」「记一下」被草丛和格纹布盖住。
+   绝对定位挂 .tool（不是 .tool-copy）：.tool-copy 只有 58% 宽，放不下右对齐，
+   而且它在文案流里，纵向位置会被上面的文字行数带跑（卡片高度一变就跑）。
+   右上角原本还放着一行灰色小字（tag），用户要求删掉——右上只留橙字和箭头。
+   卡高由内容定（min-height 290rpx 赢），图 296rpx 几乎盖满整卡，
+   所以这一行仍然压在图上——白色描边光晕是必需的，不是可选的美化。 */
+.tool-action {
+  position: absolute;
+  top: 8rpx;
+  right: 32rpx;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  color: #df704a;
+  /* 23rpx 是原版字号。这条在上一轮挪位置时被我弄丢了——.tool-action 没有字号时
+     「记一下」会继承 .home 的默认字号，看起来整整大一号。字号跟原版一致，
+     不加粗、不换字体栈，只改这一个数值。 */
+  font-size: 23rpx;
+  text-shadow: 0 0 6rpx #fff, 0 0 12rpx #fff, 0 1rpx 2rpx rgba(255,255,255,.95);
+}
+.arrow { width: 40rpx; height: 40rpx; border-radius: 50%; background: #ff8a5b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 29rpx; border: 2rpx solid #fff; }
+/* 四张入口卡的插画改成「通铺底部」构图（产品主给的就是这种：2.33:1 宽幅，
+   底部一条地面/水面通到左右边，主体细节在右侧）。
+   所以不再是右下角一个 290rpx 的方块——整张铺满卡片宽度、贴住底部，
+   文字浮在它上面。左右不设边距，让地面那条能真正通到卡片边缘。 */
+.tool-art { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: auto; }
+.card-art { display: block; width: 100%; max-width: none; }
+/* food 那张的绿叶一直伸到最左，在卡上等于顶到了「热量马上算出来」那行下面。
+   算过：图贴底时，文字列首个内容的位置 = (卡高 − 图高) + 0.598×图高。
+   卡高 290rpx、图高 296rpx 时那个位置是 171rpx，而文字底在 178rpx——
+   **比文字底还高 7rpx**，所以看着挤。
+   要留出 ~18rpx 间距就得让图高 <= 244rpx。
+
+   所以是**限高**（`max-height` + `object-fit: fill` 保持原比例压扁），
+   不是下移：下移必然被 `overflow` 裁掉底部那条格纹布（裁 15% 就明显缺一条），
+   限高则是整张等比缩小，一帧画面都不丢。格纹布仍然通到卡片下边缘。
+
+   限高后图顶在卡内 50rpx，右侧主体顶端也跟着降到 100rpx 上下，
+   右上角的橙字和箭头不受影响。 */
+.food .card-art { max-height: 244rpx; }
+.tool-pressed { opacity: .86; }.more { color: #af9e90; font-size: 22rpx; text-align: center; margin-top: 34rpx; letter-spacing: 1rpx; }.more-star { color: #edab78; font-size: 28rpx; margin-right: 8rpx; }
+
+.hero-art { position: absolute; width: 260rpx; height: 260rpx; right: 16rpx; top: 28rpx; }
+.spark { position: absolute; color: #ffbc75; font-size: 28rpx; }.spark-one { right: 44rpx; top: 36rpx; }.spark-two { right: 280rpx; top: 205rpx; color: #d3dccc; }
+
+@import "./home-wxa-auto-dark.wxss";

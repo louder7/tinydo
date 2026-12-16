@@ -1,0 +1,148 @@
+<view class="page {{loaded && !tideOn ? 'page-blank' : ''}}">
+  <!-- ===== 空状态背景：整页铺一张插画（原型 03）=====
+       不是「一张卡片里放张图」——插画是页面背景，标签栏、城市栏、文案、脚注全浮在上面。
+       用 absolute 而不是 fixed：fixed 在预览里是相对视口定位的，会比 .page 还宽，
+       横向溢出检测会判红。absolute 的包含块是 .page（position:relative），正好铺满。 -->
+  <image class="tide-bg" src="{{emptyArt}}" mode="aspectFill"
+         wx:if="{{loaded && !tideOn && !artFailed}}" />
+  <view class="tide-bg-ph" wx:elif="{{loaded && !tideOn}}">
+    <view class="tide-art-sun"></view>
+    <view class="tide-art-sea"></view>
+    <view class="tide-art-sand"></view>
+  </view>
+
+  <!-- 顶部切换栏：与天象页互跳。样式来自 styles/skytabs.wxss，两页共用一份。 -->
+  <view class="skytabs">
+    <view class="skytabs-item {{item.key === tab ? 'on' : ''}}"
+          wx:for="{{skytabs}}" wx:key="key"
+          data-key="{{item.key}}" bindtap="onSkyTab">
+      <text>{{item.label}}</text>
+      <text class="skytabs-bar" wx:if="{{item.key === tab}}"></text>
+    </view>
+  </view>
+
+  <!-- ===== 城市栏与选择器 ===== 与天象页逐字节相同（page.test.js 断言），
+       行为在 utils/citypicker.js，样式在 styles/citypicker.wxss。 -->
+  <view class="loc-bar">
+    <view class="loc-left" bindtap="onTogglePicker">
+      <view class="loc-pin"></view>
+      <view class="loc-text">
+        <view class="loc-city">{{cityName}}</view>
+        <view class="loc-prov" wx:if="{{cityProvince && cityProvince !== cityName}}">{{cityProvince}}</view>
+      </view>
+      <view class="loc-caret" wx:if="{{pickerOpen}}">▴</view>
+      <view class="loc-caret" wx:else>▾</view>
+    </view>
+    <view class="loc-btn" wx:if="{{canLocate}}" bindtap="onTapLocate">定位</view>
+  </view>
+
+  <view class="hint" wx:if="{{locateHint}}">{{locateHint}}</view>
+
+  <view class="picker" wx:if="{{pickerOpen}}">
+    <input class="picker-input" placeholder="输入城市名，如 厦门 / 浙江" value="{{keyword}}" bindinput="onKeyword" focus="{{showInput}}" />
+    <scroll-view class="picker-list" scroll-y="true">
+      <view class="cand" wx:for="{{candidates}}" wx:key="name" data-index="{{index}}" bindtap="onPickCity">
+        <text class="cand-name">{{item.name}}</text>
+        <text class="cand-prov">{{item.province}}</text>
+      </view>
+      <view class="cand-empty" wx:if="{{candidates.length === 0}}">没有匹配的城市，换个关键词试试</view>
+      <view class="cand-empty" wx:if="{{keyword && candidates.length > 0}}">以上是全部匹配结果</view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 有潮汐（tideOn）===== 离线调和常数，无网络。
+       五段：下一个高潮 → 潮位曲线 → 今日潮汐（含极值时间轴）→ 明日 → 适合看海时间。 -->
+  <block wx:if="{{loaded && tideOn}}">
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">下一个高潮</text>
+        <text class="card-sub">本地潮汐计算</text>
+      </view>
+      <view class="hero-row">
+        <view class="hero-l">
+          <view class="hero-time">{{nextHighTime}}<text class="hero-day" wx:if="{{nextHighDay}}">{{nextHighDay}}</text></view>
+          <view class="hero-cd">{{nextHighCountdown}}</view>
+        </view>
+        <view class="hero-r">
+          <view class="hero-k">潮高</view>
+          <view class="hero-h">{{nextHighHeight}}<text class="hero-u">m</text></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{tideChart}}">
+      <canvas type="2d" id="tideChart" class="tide-img"></canvas>
+      <view class="tide-legend">
+        <view class="tide-lg"><view class="tide-lg-dot low"></view><text>低潮</text></view>
+        <view class="tide-lg"><view class="tide-lg-dot high"></view><text>高潮</text></view>
+        <view class="tide-lg"><view class="tide-lg-dot now"></view><text>此刻</text></view>
+      </view>
+    </view>
+
+    <!-- 今日与明日并排：看潮汐最常见的问题就是「今天和明天差多少」，
+         上下两张卡要来回扫，并排一眼就对上了。
+         上面那条 0~24 极值时间轴仍然只画今日——它本身就是一条时间轴，
+         拆成两半没有意义。 -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">今日与明日</text>
+        <text class="card-sub">本地潮汐计算</text>
+      </view>
+      <!-- 极值时间轴：0~24 时等比，四个极值点在真实位置打点 -->
+      <view class="tide-track {{trackTwoRow ? 'two-row' : ''}}">
+        <view class="tide-track-bar"></view>
+        <view class="tide-track-dot {{item.hi ? 'hi' : 'lo'}}" wx:for="{{tideTrack}}"
+              wx:key="id" style="left:{{item.pct}}%"></view>
+        <view class="tide-track-lab {{item.align}} {{item.row === 1 ? 'row2' : ''}}" wx:for="{{tideTrack}}"
+              wx:key="id" style="left:{{item.pct}}%">
+          <view class="tide-track-t">{{item.time}}</view>
+          <view class="tide-track-k {{item.hi ? 'hi' : 'lo'}}">{{item.k}}</view>
+        </view>
+      </view>
+      <view class="tide-cols">
+        <view class="tide-col">
+          <view class="tide-col-head">今天<text class="tide-col-m">{{todayRange}} · {{todayCls}}</text></view>
+          <view class="tide-li" wx:for="{{todayRows}}" wx:key="id">
+            <text class="li-t">{{item.time}}</text>
+            <text class="li-k {{item.hi ? 'hi' : 'lo'}}">{{item.k}}</text>
+            <text class="li-h">{{item.h}} m</text>
+          </view>
+          <view class="tide-empty sm" wx:if="{{todayRows.length === 0}}">今日无高低潮</view>
+        </view>
+        <view class="tide-col">
+          <view class="tide-col-head">明天<text class="tide-col-m">{{tomorrowRange}} · {{tomorrowCls}}</text></view>
+          <view class="tide-li" wx:for="{{tomorrowRows}}" wx:key="id">
+            <text class="li-t">{{item.time}}</text>
+            <text class="li-k {{item.hi ? 'hi' : 'lo'}}">{{item.k}}</text>
+            <text class="li-h">{{item.h}} m</text>
+          </view>
+          <view class="tide-empty sm" wx:if="{{tomorrowRows.length === 0}}">明日无高低潮</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head"><text class="card-title">适合看海时间</text></view>
+      <view class="tide-advice">{{seaAdvice}}</view>
+    </view>
+  </block>
+
+  <!-- ===== 空状态文案：浮在整页背景上 =====
+       原型 03 是「海与云在上、木牌在下」，文案落在两者之间那片最干净的浅色带上；
+       右下角那块木牌按用户要求已经在贴图里整块擦掉了（见 build_art.py 的 erase_signpost）。
+       **不加白纱**——之前铺了一层竖向白纱，结果天空变成雾状，和插画明显分层。 -->
+  <view class="tide-empty-body" wx:if="{{loaded && !tideOn}}">
+    <view class="tide-empty-title">{{emptyTitle}}</view>
+    <view class="tide-empty-text">{{emptyText}}</view>
+    <view class="tide-cta" bindtap="onTogglePicker">
+      <view class="tide-cta-pin"></view>
+      <text>选择沿海城市</text>
+    </view>
+  </view>
+
+  <view class="foot">
+    <view class="foot-note">{{tideNote}}</view>
+    <view class="foot-note">高低潮时刻与潮高由本地调和常数推算（离线，精度约数分钟），断网也能用。</view>
+    <view class="foot-note">数据 {{tideSource}}；计算引擎 @slackwater/engine（MIT）。</view>
+  </view>
+</view>

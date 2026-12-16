@@ -1,0 +1,64 @@
+<view class="page itinerary-page">
+  <image class="page-bg" src="/ezaa/assets/trip-seaside.png" mode="aspectFill" />
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <block wx:else>
+    <view class="page-title">🗺️ 行程信息</view>
+    <view class="details-section">
+      <view class="field">
+        <view class="field-label">📍 旅行目的地</view>
+        <input wx:if="{{canEdit}}" class="input" value="{{destination}}" placeholder="如：大连" bindinput="onDestinationInput" />
+        <view wx:else class="field-value">{{destination || '未设置'}}</view>
+      </view>
+      <view class="field-row">
+        <view class="field">
+          <view class="field-label">🗓️ 出发</view>
+          <picker wx:if="{{canEdit}}" mode="date" start="{{endDate || '2000-01-01'}}" end="2100-12-31" data-field="startLocal" bindchange="onStartDateChange"><view class="select">{{startDate || '选择日期'}}</view></picker>
+          <view wx:else class="field-value">{{startDate || '未设置'}}</view>
+        </view>
+        <view class="field">
+          <view class="field-label">🏁 结束</view>
+          <picker wx:if="{{canEdit}}" mode="date" start="{{startDate || '2000-01-01'}}" end="2100-12-31" data-field="endLocal" bindchange="onEndDateChange"><view class="select">{{endDate || '选择日期'}}</view></picker>
+          <view wx:else class="field-value">{{endDate || '未设置'}}</view>
+        </view>
+      </view>
+      <view wx:if="{{canEdit && !windowSet}}" class="field-hint subtle">先选好出发和结束日期，每天的安排只能落在这段时间内。</view>
+    </view>
+    <view class="days-section">
+      <view class="section-title">🗓️ 每日安排</view>
+      <view wx:if="{{!days.length}}" class="subtle">还没有安排，点“添加一天”开始规划</view>
+      <view wx:for="{{days}}" wx:for-item="day" wx:for-index="dayIndex" wx:key="dayIndex" class="day-card {{day.outOfRange ? 'day-invalid' : ''}}">
+        <view class="day-head">
+          <picker wx:if="{{canEdit}}" mode="date" start="{{dayStart || '2000-01-01'}}" end="{{dayEnd || '2100-12-31'}}" data-index="{{dayIndex}}" bindchange="onDayDateChange">
+            <view class="select day-select {{day.outOfRange ? 'select-invalid' : ''}}">{{day.date || '选择日期'}}</view>
+          </picker>
+          <view wx:else class="day-date">{{day.date || '未定日期'}}</view>
+          <text wx:if="{{day.outOfRange}}" class="range-flag">超出出行时间</text>
+          <view class="day-head-space"></view>
+          <view wx:if="{{canEdit}}" class="day-del" data-index="{{dayIndex}}" bindtap="removeDay" role="button" aria-label="删除这天">删除这天</view>
+        </view>
+        <view wx:if="{{!day.places.length}}" class="day-empty subtle">这一天还没有目的地</view>
+        <view wx:for="{{day.places}}" wx:for-item="place" wx:for-index="placeIndex" wx:key="placeIndex" class="stop-row">
+          <view class="stop-index">{{placeIndex + 1}}</view>
+          <view class="stop-main" data-day="{{dayIndex}}" data-index="{{placeIndex}}" bindtap="openPlace">
+            <view class="stop-name"><text wx:if="{{place.latitude}}" class="tag map">📍地图</text><text class="stop-name-text">{{place.name}}</text></view>
+            <view wx:if="{{place.address}}" class="stop-addr">{{place.address}}</view>
+          </view>
+          <view wx:if="{{canEdit}}" class="stop-actions">
+            <view class="stop-icon {{placeIndex === 0 ? 'is-disabled' : ''}}" data-day="{{dayIndex}}" data-index="{{placeIndex}}" data-offset="-1" bindtap="movePlace" aria-label="上移目的地">↑</view>
+            <view class="stop-icon {{placeIndex === day.places.length - 1 ? 'is-disabled' : ''}}" data-day="{{dayIndex}}" data-index="{{placeIndex}}" data-offset="1" bindtap="movePlace" aria-label="下移目的地">↓</view>
+            <view class="stop-omit" data-day="{{dayIndex}}" data-index="{{placeIndex}}" bindtap="removePlace" role="button" aria-label="移除目的地">移除</view>
+          </view>
+        </view>
+        <view wx:if="{{canEdit}}" class="add-stop-row">
+          <view class="stop-input-wrap">
+            <input class="stop-input" value="{{newPlaces[dayIndex] || ''}}" placeholder="手动填写，如：星海广场" data-index="{{dayIndex}}" bindinput="onNewPlaceInput" />
+          </view>
+          <view class="add-stop" data-index="{{dayIndex}}" bindtap="addPlace" role="button" aria-label="添加目的地">添加</view>
+          <view class="add-stop add-map" data-index="{{dayIndex}}" bindtap="choosePlace" role="button" aria-label="地图选点">📍 地图选点</view>
+        </view>
+      </view>
+      <view wx:if="{{canEdit}}" class="add-day-row"><button class="add-day" bindtap="addDay">＋ 添加一天</button></view>
+    </view>
+    <view wx:if="{{canEdit}}" class="save-bar"><button class="button" bindtap="save" loading="{{saving}}" disabled="{{saving}}">✓ 保存行程</button></view>
+  </block>
+</view>

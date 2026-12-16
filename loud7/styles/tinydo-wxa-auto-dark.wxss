@@ -1,0 +1,32 @@
+/*
+三个顶层页（日历 / 个人中心 / 当日）共用这一份：它们都 import 了 styles/tinydo.wxss，
+里面的 page、.tiny-card 等是全局类，app 级那套深色（app-wxa-auto-dark.wxss）先加载、
+被这份顶掉，所以得在同一层重新定义一遍。
+
+主包刻意走**暖调深棕黑**（#171412），不跟 mahjong / food / sky 那套冷蓝灰走——
+TinyDo 的本色是奶油米，深色只是把这条线翻过来，强调色 #df582e / #e8673a 一个都不换。
+本文件只在 @media dark 里生效，浅色下不动任何东西。
+*/
+@media (prefers-color-scheme: dark) {
+    page { background: #171412; color: #efe4d8; }
+
+    .tiny-page { color: #efe4d8; }
+    .tiny-card {
+        background: #201b17;
+        border-color: #332c25;
+        box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, .28);
+    }
+    .tiny-title { color: #efe4d8; }
+    .tiny-sub, .tiny-note, .tiny-empty { color: #a2917f; }
+    .tiny-heading { color: #efe4d8; }
+    .tiny-label { color: #b3a08d; }
+
+    /* 强调色不动：橙底白字在深底上正好是画面里最亮的一处，压暗就没人点得动 */
+    .tiny-primary { background: #e8673a; color: #fff; }
+    .tiny-primary::after, .tiny-plain::after { border: 0; }
+
+    .tiny-input {
+        background: #242019;
+        border-color: #332c25;
+    }
+}

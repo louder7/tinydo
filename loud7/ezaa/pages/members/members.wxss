@@ -1,0 +1,34 @@
+@import "../../styles/travel.wxss";
+.members-page { padding: 24rpx 0 30rpx; position: relative; }
+/* 整页底图：海边度假图（产品主给，2026-10-04）。`position: fixed` 铺满视口，
+   页面滚动时它不动，所以四个二级页看到的都是同一片海。
+   `pointer-events: none`——它只是底纹，不能吃掉下面的点击。
+   贴图在 build_art.py 里已整体压alpha 0.30，这里**不再叠 opacity**：
+   叠两层等于压到 0.09，图会几乎看不见。 */
+.page-bg { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* 底图靠 `z-index: -1` 沉到内容后面。**不要**改成 `.members-page > *:not(.page-bg)`
+   去抬内容：wxss 编译器不接受 `*` 通配符（实测只加一条 `.x > * {}` 就报
+   「编译 .wxss 文件错误」，`:not()` 本身没问题），而且报错是整包级的——
+   ezaa 八个页面样式一起挂，表现为点旅行没反应、其余板块白屏。 */
+.members-page .invite-button { margin: 0 24rpx 20rpx; width: calc(100% - 48rpx); height: 84rpx; line-height: 84rpx; background: #db6846; color: #fff; font-size: 29rpx; font-weight: 700; border-radius: 24rpx; }
+.invite-button::after { border: 0; }
+.members-list { background: #fff; margin: 0 24rpx 20rpx; border-radius: 28rpx; padding: 8rpx 24rpx; }
+.member-row { display: flex; align-items: center; gap: 18rpx; min-height: 104rpx; border-bottom: 1rpx solid #f2eae0; }
+.member-row:last-child { border-bottom: 0; }
+.member-row.exited .member-name { color: #a3a8ad; }
+.members-page .member-avatar-button { margin: 0; padding: 0; background: transparent; width: 72rpx; height: 72rpx; border-radius: 50%; overflow: hidden; }
+.member-avatar-button::after { border: 0; }
+.member-avatar { display: block; width: 72rpx; height: 72rpx; border-radius: 50%; }
+.avatar-fallback { background: #fff0e5; color: #db6846; font-size: 30rpx; font-weight: 700; text-align: center; line-height: 72rpx; }
+.member-copy { flex: 1; min-width: 0; }
+.member-name { font-size: 28rpx; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-state { font-size: 22rpx; color: #a3a8ad; margin-top: 4rpx; }
+.member-small-action { color: #a45b4d; font-size: 24rpx; padding: 8rpx 4rpx; }
+.add-member-row { display: flex; align-items: center; gap: 12rpx; margin: 0 24rpx; background: #fff; border-radius: 28rpx; padding: 16rpx 20rpx; }
+.member-input { flex: 1; min-width: 0; height: 72rpx; background: #faf6f0; border-radius: 18rpx; padding: 0 18rpx; font-size: 26rpx; }
+.members-page .add-member-button { flex: 0 0 auto; margin: 0; height: 72rpx; line-height: 72rpx; padding: 0 28rpx; background: #fff0e5; color: #db6846; font-size: 26rpx; font-weight: 600; border-radius: 18rpx; }
+.add-member-button::after { border: 0; }
+.member-hint { margin: 16rpx 28rpx 0; font-size: 22rpx; line-height: 1.6; }
+
+.members-page .invite-button { background: linear-gradient(110deg, #ff9068, #ff7d58); padding: 0; box-sizing: border-box; }
+.members-page .member-avatar-button { min-width: 0; flex: 0 0 72rpx; box-sizing: border-box; }

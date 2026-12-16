@@ -1,0 +1,75 @@
+/* 城市栏与城市选择器：天象页与潮汐页共用同一份。
+   行为在 utils/citypicker.js，标记在两页各写一份（page.test.js 盯着两份是否一致），
+   样式只在这里写一次。 */
+/* 位置栏 */
+.loc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(36, 39, 43, 0.05);
+  border-radius: 20rpx;
+}
+.loc-left { display: flex; align-items: center; flex: 1; }
+.loc-pin {
+  width: 16rpx; height: 16rpx;
+  border-radius: 50%;
+  background: #df582e;
+  margin-right: 16rpx;
+}
+.loc-text { display: flex; align-items: baseline; }
+.loc-city { font-size: 34rpx; color: #24272b; font-weight: 600; }
+.loc-prov { font-size: 24rpx; color: #9aa1ab; margin-left: 12rpx; }
+.loc-caret { font-size: 22rpx; color: #9aa1ab; margin-left: 12rpx; }
+.loc-btn {
+  font-size: 24rpx;
+  color: #df582e;
+  background: #fff0e9;
+  border: 1rpx solid rgba(223, 88, 46, 0.35);
+  padding: 8rpx 24rpx;
+  border-radius: 28rpx;
+}
+
+.hint {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  background: #fff4ec;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #a4531f;
+  line-height: 1.6;
+}
+
+/* 城市选择 */
+.picker {
+  margin-top: 16rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(36, 39, 43, 0.05);
+  border-radius: 20rpx;
+  padding: 20rpx;
+}
+.picker-input {
+  background: #f6f7f9;
+  border: 1rpx solid #e6e8ea;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #24272b;
+}
+.picker-list { max-height: 480rpx; margin-top: 12rpx; }
+.cand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 8rpx;
+  border-bottom: 1rpx solid #f1f3f4;
+}
+.cand-name { font-size: 28rpx; color: #24272b; }
+.cand-prov { font-size: 24rpx; color: #9aa1ab; }
+.cand-empty {
+  padding: 32rpx 8rpx;
+  font-size: 24rpx;
+  color: #9aa1ab;
+  text-align: center;
+}

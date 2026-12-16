@@ -1,0 +1,79 @@
+<view class="view">
+  <view class="hero">
+    <image class="hero-mountains" src="/mahjong/assets/qian-village-cutout-thumb.png" mode="aspectFit" aria-hidden="true" />
+    <view class="hero-band band-batik"></view>
+    <view class="hero-eyebrow">捉鸡麻将</view>
+    <view class="hero-title">贵州捉鸡麻将 · 记分桌</view>
+    <view class="hero-sub">四人同桌，逐笔记分，自动结胡·杠·鸡，一桌总分归零</view>
+    <view class="hero-tiles">
+      <view class="mini-tile mini-tile-bird"></view>
+      <view class="mini-tile mini-tile-8dot"></view>
+      <view class="hero-tiles-note">本桌固定鸡：<text class="cl-strong">幺鸡 · 八筒</text></view>
+    </view>
+    <view class="hero-wall tile-wall"></view>
+  </view>
+
+  <!-- 受邀横幅：点桌主分享的卡片进来 -->
+  <view class="card invite-card" wx:if="{{invite}}">
+    <view class="invite-wall tile-wall"></view>
+    <view class="row invite-row">
+      <view class="grow">
+        <view class="invite-title">邀请你加入「{{invite.name}}」</view>
+        <view class="muted" wx:if="{{!invite.loading}}">
+          当前 {{invite.players}}/4 人<text wx:if="{{invite.full}}"> · 已满员</text><text wx:if="{{invite.isMember || invite.canEdit}}"> · 你已在这桌</text>
+        </view>
+        <view class="muted" wx:else>加载中…</view>
+      </view>
+      <view class="btn gold {{joining || invite.loading ? 'disabled' : ''}}" hover-class="pressed" bindtap="onJoinInvite">
+        {{invite.loading ? '…' : (invite.isMember || invite.canEdit ? '进入牌桌' : (invite.full ? '围观' : '加入牌桌'))}}
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row identity-row">
+      <view class="avatar-wrap">
+        <button class="avatar-chooser" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="选择头像">
+          <image wx:if="{{myAvatar}}" class="avatar-img" src="{{myAvatar}}" mode="aspectFill" />
+          <view wx:else class="avatar-img avatar-fallback">头像</view>
+        </button>
+        <view class="avatar-edit">换</view>
+      </view>
+      <view class="grow">
+        <view class="field-label">你的名字</view>
+        <input class="input" type="nickname" placeholder="例如：张三" value="{{myName}}" bindinput="onNameInput" bindblur="onNameInput" maxlength="8" />
+        <view class="name-hint">点输入框可直接选用微信昵称</view>
+      </view>
+    </view>
+    <view class="divider"></view>
+    <view class="btn btn-block" hover-class="pressed" bindtap="onCreate">开一桌新牌局</view>
+    <view class="identity-hint">开桌时先挑一套计分规则（牌型和各项分值都能按你那边的玩法改）。挑完就定下，这张桌从头到尾用同一套。</view>
+    <view class="rules-entry" hover-class="pressed" bindtap="onManageRules">
+      <view class="grow">
+        <view class="rules-entry-title">计分规则模板库</view>
+        <view class="rules-entry-sub">存几套常玩的分值，开桌时直接挑</view>
+      </view>
+      <view class="rules-entry-arrow">›</view>
+    </view>
+    <view class="demo-link" hover-class="pressed" bindtap="onDemo">不联网？先看示例桌了解怎么记分 →</view>
+  </view>
+
+  <view class="card" wx:if="{{recent.length}}">
+    <view class="section-title">我的牌桌</view>
+    <view wx:for="{{recent}}" wx:key="gameId" class="recent-item row-between">
+      <view class="grow" hover-class="pressed" bindtap="onOpenRecent" data-game="{{item}}">
+        <view class="recent-name">{{item.name}}</view>
+        <view class="muted" wx:if="{{item.timeText}}">{{item.timeText}}</view>
+      </view>
+      <view class="recent-actions">
+        <view class="btn-sm ghost" hover-class="pressed" bindtap="onOpenRecent" data-game="{{item}}">进入</view>
+        <view class="btn-sm danger" hover-class="pressed" bindtap="onForget" data-gameid="{{item.gameId}}" data-name="{{item.name}}">移除</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="foot">
+    <text class="foot-strong">本工具只做记分</text>
+    不连接现金或转账。未确认的规则分支请用牌桌里的「人工调整」逐笔记入。
+  </view>
+</view>

@@ -1,0 +1,100 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/calendar/calendar",
+    "pages/profile/profile",
+    "pages/day/day",
+    "src/pages/trips/trips"
+  ],
+  "subPackages": [
+    {
+      "root": "ezaa",
+      "pages": [
+        "pages/trips/trips",
+        "pages/trip_detail/trip_detail",
+        "pages/members/members",
+        "pages/bills/bills",
+        "pages/trip_itinerary/trip_itinerary",
+        "pages/expense_form/expense_form",
+        "pages/settlement_result/settlement_result",
+        "pages/record_detail/record_detail"
+      ]
+    },
+    {
+      "root": "mahjong",
+      "pages": [
+        "pages/index/index",
+        "pages/rules/rules",
+        "pages/table/table",
+        "pages/record/record",
+        "pages/adjust/adjust"
+      ]
+    },
+    {
+      "root": "food",
+      "pages": [
+        "pages/history/history",
+        "pages/pick/pick"
+      ]
+    },
+    {
+      "root": "sky",
+      "pages": [
+        "pages/index/index", "pages/tide/tide"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/home": {
+      "network": "all",
+      "packages": ["ezaa", "mahjong", "food", "sky"]
+    }
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "window": {
+    "navigationBarTitleText": "小事一下",
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "backgroundColor": "@bgColor",
+    "backgroundColorTop": "@bgColorTop",
+    "backgroundColorBottom": "@bgColorBottom"
+  },
+  "tabBar": {
+    "color": "@tabFontColor",
+    "selectedColor": "@tabSelectedColor",
+    "backgroundColor": "@tabBgColor",
+    "borderStyle": "@tabBorderStyle",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "小事一下",
+        "iconPath": "assets/tabs/home.png",
+        "selectedIconPath": "assets/tabs/home-active.png"
+      },
+      {
+        "pagePath": "pages/calendar/calendar",
+        "text": "日历",
+        "iconPath": "assets/tabs/calendar.png",
+        "selectedIconPath": "assets/tabs/calendar-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "个人中心",
+        "iconPath": "assets/tabs/profile.png",
+        "selectedIconPath": "assets/tabs/profile-active.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于行程选目的地和天象判断你所在城市"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation",
+    "getLocation"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

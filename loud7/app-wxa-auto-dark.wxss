@@ -1,0 +1,58 @@
+/*
+此文件为开发者工具生成，生成时间: 2026/9/28 20:15:07
+使用方法：
+在 app.wxss 文件末尾引入样式
+```
+@import "./app-wxa-auto-dark.wxss";
+```
+ */
+
+@media (prefers-color-scheme: dark) {
+    page {
+        background: rgb(24, 25, 25);
+        color: rgb(222, 226, 231);
+    }
+
+    .panel {
+        background: rgb(17, 17, 17);
+    }
+
+    .subtle {
+        color: rgb(131, 138, 152);
+    }
+
+    .button {
+        background: rgb(189, 54, 29);
+        color: rgb(17, 17, 17);
+    }
+
+    .button.secondary {
+        background: rgb(33, 24, 18);
+        color: rgb(218, 99, 66);
+    }
+
+    .button.danger {
+        background: rgb(255, 102, 82);
+    }
+
+    .input {
+        background: rgb(17, 17, 17);
+        border: rgb(0, 0, 0);
+    }
+
+    .textarea {
+        background: rgb(17, 17, 17);
+        border: rgb(0, 0, 0);
+    }
+
+    .chip {
+        border: rgb(0, 0, 0);
+        color: rgb(183, 194, 213);
+    }
+
+    .chip.active {
+        background: rgb(72, 161, 152);
+        border-color: rgb(72, 161, 152);
+        color: rgb(17, 17, 17);
+    }
+}

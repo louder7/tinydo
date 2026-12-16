@@ -1,0 +1,9 @@
+/* 个人中心。本页很薄，只有头像底色、指标数字的分单位和分隔线是硬编码的。 */
+@media (prefers-color-scheme: dark) {
+    .avatar { background: #2a241d; color: #df582e; }
+    /* .number 是主数字（强调橙，不动），.number text 是后面的单位小字 */
+    .number { color: #ef8a5c; }
+    .number text { color: #a2917f; }
+    .history-row { border-bottom-color: #332c25; }
+    .local-note { color: #a2917f; }
+}

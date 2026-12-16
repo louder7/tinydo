@@ -1,0 +1,11 @@
+@import "../../app.wxss";
+
+.adj-item {
+  background: var(--soft); border: 2rpx solid var(--line);
+  border-radius: var(--r-md); padding: var(--s3); margin-bottom: var(--s2);
+}
+.pair-row { gap: var(--s2); }
+.pair-row-tight { gap: var(--s2); margin-top: var(--s1); }
+.adj-arrow { flex: none; align-self: center; padding: 0 4rpx; color: var(--muted); font-size: var(--fs-title); }
+.adj-amount { width: 200rpx; flex: none; }
+page { padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom)); }

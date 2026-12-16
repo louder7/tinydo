@@ -1,0 +1,135 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading">正在同步{{isTodayView ? '今天' : '这一天'}}的记录…</view>
+
+  <block wx:if="{{!loading && hasData}}">
+    <!-- 看哪一天（日历点进来就是那一天） -->
+    <view class="view-date">
+      <view class="vd-left">
+        <text class="vd-label">{{isTodayView ? '今天' : viewDate}}</text>
+        <text class="vd-sub" wx:if="{{!isTodayView}}">回看这一天</text>
+      </view>
+      <view wx:if="{{!isTodayView}}" class="vd-back" bindtap="onGoToday">回到今天 ›</view>
+    </view>
+
+    <!-- 当日汇总 + 环形图 + 目标 -->
+    <view class="today-card">
+      <!-- 右上角装饰：产品主给的沙拉碗原图，白底已抠掉。
+           absolute 挂 .today-card 上（卡里有 position:relative），
+           放在 .today-top 外面——塞进 .today-side 会变成相对那一小栏定位，
+           跟太阳卡插画踩过的是同一个坑。 -->
+      <image class="today-bowl" src="/food/assets/today-bowl.png" mode="aspectFit" />
+      <view class="today-top">
+        <canvas type="2d" id="ring" class="ring"></canvas>
+        <view class="today-side">
+          <view class="today-label">{{isTodayView ? '今日已记录' : '这一天已记录'}}</view>          <view class="today-remain">
+            <text class="remain-state">{{over ? '已超出' : '还可吃'}}</text>
+            <text class="remain-num">{{remainAbs}}</text>
+            <text class="remain-unit">kcal</text>
+          </view>
+          <view class="today-target" bindtap="onSetTarget">目标 {{target}} kcal ›</view>
+        </view>
+      </view>
+      <view class="macros">
+        <view class="macro"><text class="m-val">{{day.proteinG}}g</text><text class="m-name">蛋白质</text></view>
+        <view class="macro"><text class="m-val">{{day.fatG}}g</text><text class="m-name">脂肪</text></view>
+        <view class="macro"><text class="m-val">{{day.carbG}}g</text><text class="m-name">碳水</text></view>
+      </view>
+      <button wx:if="{{isTodayView}}" class="share-btn" open-type="share">分享我的饮食日记</button>
+    </view>
+  </block>
+
+  <!-- 空态引导：只在没有任何记录时出现，位置在记一餐面板之前 -->
+  <view wx:if="{{!loading && !hasData}}" class="empty">
+    <view class="empty-title">{{isTodayView ? '今天还没有记录' : '这天还没有记录'}}</view>
+    <view class="empty-sub">搜食物、填重量，几秒记下这一餐。</view>
+  </view>
+
+  <!-- 记一餐面板：搜索 + 清单 + 餐别 + 日期 + 保存。
+       刻意放在汇总卡之后、当天记录列表之前（原来它排在分组和历史列表之后，
+       每次记一餐都得先滚过当天所有记录）。
+       它不在 `hasData` 区块里：一条记录都还没有的用户正是最需要记这一餐的人，
+       放进区块里等于把入口藏没了。 -->
+  <view class="add-panel" wx:if="{{!loading}}">
+    <!-- 搜营养库 = 通往二级页的入口。日期与餐别搬去了二级页（这一餐属于谁 vs 吃了什么，
+         是两类决策，混在一页会把高频的搜索挤到中间）。这里只留一行摘要，
+         让人知道进去之后会记到哪天、算哪一餐。 -->
+    <view class="search-bar" bindtap="onOpenPick">
+      <view class="search-copy">
+        <view class="search-lead">{{items.length ? '再加一样' : '搜食物，如：米饭、热干面'}}</view>
+        <view class="search-meta">{{mealTypeLabel}} · 记到 {{addDateLabel}}</view>
+      </view>
+      <view class="search-go">
+        <view class="glass-ring"></view>
+        <view class="glass-handle"></view>
+      </view>
+    </view>
+    <view class="search-hint">
+      <text class="sh-hint">营养库 {{libSize}} 条，先搜搜看</text>
+      <text class="sh-manual" bindtap="onCustom">搜不到，手动填 ›</text>
+    </view>
+
+    <!-- 本次要保存的这一餐（清单 + 保存）。清单为空时提示从上面入口加食物。 -->
+    <view class="panel" wx:if="{{items.length}}">
+      <view class="panel-head">
+        <text class="panel-title">{{mealTypeLabel}} · {{addDateLabel}} · {{items.length}} 样</text>
+        <text class="panel-sum">{{totalWeight}} g · {{totalKcal}} kcal</text>
+      </view>
+      <view class="item" wx:for="{{items}}" wx:key="_key">
+        <view class="item-top">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-del" data-index="{{index}}" bindtap="onRemove">删除</text>
+        </view>
+        <view class="item-row">
+          <view class="weight"><input class="win {{item._err ? 'bad' : ''}}" type="digit" value="{{item.weightText}}" data-index="{{index}}" bindinput="onWeightInput" /> g</view>
+          <block wx:if="{{item.needManual}}">
+            <view class="kcal"><input class="kin {{item._err ? 'bad' : ''}}" type="digit" value="{{item.kcalText}}" data-index="{{index}}" bindinput="onKcalInput" /> kcal</view>
+            <view class="item-flag">按包装/实际热量填</view>
+          </block>
+          <block wx:else>
+            <view class="item-kcal">{{item.kcal}} kcal</view>
+          </block>
+        </view>
+        <view class="item-err" wx:if="{{item._err}}">{{item._err}}</view>
+      </view>
+    </view>
+
+    <view class="panel-save">
+      <view class="btn primary {{saving ? 'busy' : ''}}" bindtap="onSave">保存这一餐（{{totalKcal}} kcal）</view>
+    </view>
+    <view class="add-tip">热量按营养库每 100g 换算；估算仅供参考，不替代专业营养/医疗建议。</view>
+  </view>
+
+  <block wx:if="{{!loading && hasData}}">
+    <!-- 这一天按餐别分组 -->
+    <view wx:for="{{dayGroups}}" wx:key="type" class="group">
+      <view class="group-title">{{item.label}}</view>
+      <view wx:for="{{item.items}}" wx:for-item="meal" wx:key="_id" class="meal-card">
+        <view class="meal-head">
+          <text class="meal-time">{{meal._time}}</text>
+          <text class="meal-kcal">{{meal.totalKcal}} kcal</text>
+        </view>
+        <view class="meal-foods">{{meal.foods.length}} 样 · 蛋白 {{meal.totalProteinG}}g / 脂肪 {{meal.totalFatG}}g / 碳水 {{meal.totalCarbG}}g</view>
+        <view class="meal-del" data-id="{{meal._id}}" bindtap="onDelete">删除</view>
+      </view>
+    </view>
+
+    <!-- 历史（其他日期） -->
+    <view wx:if="{{history.length}}" class="history-block">
+      <view class="history-title">其他日子</view>
+      <view wx:for="{{history}}" wx:key="date" class="day" data-date="{{item.date}}" bindtap="onPickDate">
+        <view class="day-head"><text class="day-date">{{item.date}}</text><text class="day-kcal">{{item.kcal}} kcal</text></view>
+        <view wx:for="{{item.items}}" wx:for-item="meal" wx:key="_id" class="meal-card sub">
+          <view class="meal-head">
+            <text class="meal-tag">{{meal._typeLabel}} · {{meal._time}}</text>
+            <text class="meal-kcal">{{meal.totalKcal}} kcal</text>
+          </view>
+          <view class="meal-foods">{{meal.foods.length}} 样</view>
+          <view class="meal-del" data-id="{{meal._id}}" catchtap="onDelete">删除</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 离屏海报画布（用于分享卡片） -->
+  <canvas type="2d" id="poster" class="poster-canvas"></canvas>
+</view>

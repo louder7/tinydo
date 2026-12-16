@@ -1,0 +1,118 @@
+@import "../../styles/tinydo.wxss";
+
+/* ── 视角切换 ── */
+.view-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 20rpx; }
+.view-switch { display: flex; background: #f6ece1; border-radius: 999rpx; padding: 6rpx; }
+.switch-item { min-width: 148rpx; height: 64rpx; line-height: 64rpx; text-align: center; font-size: 26rpx; color: #9c8877; border-radius: 999rpx; }
+.switch-item.on { background: #fff; color: #d05537; font-weight: 600; box-shadow: 0 4rpx 14rpx rgba(157,110,73,.10); }
+.refresh { font-size: 25rpx; color: #df582e; padding: 12rpx 8rpx 12rpx 24rpx; }
+.refresh.busy { color: #b6a48f; }
+
+/* ── 日历图 ── */
+.calendar { padding: 20rpx; position: relative; }
+.month-row { display: grid; grid-template-columns: 88rpx minmax(0, 1fr) 88rpx; align-items: center; margin-bottom: 16rpx; }
+.month-title { white-space: nowrap; text-align: center; }
+.month-arrow { width: 88rpx; height: 72rpx; display: flex; align-items: center; justify-content: center; font-size: 46rpx; color: #df582e; }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays { color: #b2a08e; font-size: 23rpx; text-align: center; margin-bottom: 10rpx; }
+.day { position: relative; height: 104rpx; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10rpx; box-sizing: border-box; }
+/* 相邻月份补位：只把日子数字淡灰、不可点；
+   色带刻意不调透明度——荧光笔连成一条时才不会在跨月处出现深浅断层 */
+.day.outside .day-num { color: #c9b8a6; }
+/* 荧光笔式高亮：半透明色带铺满整格宽度，连续的日子前后无缝连成一条；
+   只有独立的一头一尾才带圆角（r-* 由 life.monthDays 按前后日是否有记录算好） */
+.hl { position: absolute; left: 0; right: 0; top: 10rpx; bottom: 10rpx; background: rgba(236, 105, 59, .16); }
+.hl.r-none { border-radius: 20rpx; }
+.hl.r-left { border-radius: 0 20rpx 20rpx 0; }
+.hl.r-right { border-radius: 20rpx 0 0 20rpx; }
+.hl.r-both { border-radius: 0; }
+.day-badge { position: relative; width: 64rpx; height: 64rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 27rpx; }
+.day-num { line-height: 1; }
+.day.today .day-num { color: #dd6035; font-weight: 700; }
+.day.selected .day-badge { background: #ec693b; box-shadow: 0 6rpx 16rpx rgba(236,105,59,.32); }
+.day.selected .day-num { color: #fff; font-weight: 700; }
+.go-today { padding: 4rpx 0 0; }
+.plain-btn { font-size: 25rpx; color: #df582e; }
+
+/* ── 当日活动气泡（页面级浮层，日历图与热力图周视图共用） ── */
+.bubble-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; animation: maskIn .22s ease both; }
+.bubble { position: fixed; z-index: 41; width: 420rpx; max-width: 92%; box-sizing: border-box;
+  background: #fffdf9; border: 1rpx solid #f0e4d5; border-radius: 26rpx; padding: 20rpx 20rpx 12rpx;
+  box-shadow: 0 18rpx 44rpx rgba(121, 78, 35, .18); }
+.bubble.a { animation: bubblePopA .34s cubic-bezier(.34,1.56,.64,1) both; }
+.bubble.b { animation: bubblePopB .34s cubic-bezier(.34,1.56,.64,1) both; }
+.bubble-title { font-size: 23rpx; color: #b39f8c; padding: 0 6rpx 10rpx; }
+.bubble-item { display: flex; align-items: center; gap: 16rpx; padding: 12rpx 6rpx; border-radius: 18rpx; }
+.bubble-item-press { background: #fdf3e7; }
+.bubble-emoji { width: 68rpx; height: 68rpx; border-radius: 50%; background: #fdf1e4; display: flex; align-items: center; justify-content: center; font-size: 36rpx; flex-shrink: 0; }
+.bubble-copy { min-width: 0; }
+.bubble-name { font-size: 27rpx; font-weight: 600; color: #513b2e; }
+.bubble-note { font-size: 22rpx; color: #a18c7a; margin-top: 4rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubble-arrow { position: absolute; width: 18rpx; height: 18rpx; background: #fffdf9; transform: rotate(45deg); }
+.bubble:not(.below) .bubble-arrow { bottom: -9rpx; border-right: 1rpx solid #f0e4d5; border-bottom: 1rpx solid #f0e4d5; }
+.bubble.below .bubble-arrow { top: -9rpx; border-left: 1rpx solid #f0e4d5; border-top: 1rpx solid #f0e4d5; }
+@keyframes bubblePopA { from { opacity: 0; transform: scale(.55) translateY(10rpx); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes bubblePopB { from { opacity: 0; transform: scale(.55) translateY(10rpx); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── 热力图：周 / 月 / 年 ── */
+.heat-top { padding: 24rpx; }
+.heat-scale { display: flex; background: #f6ece1; border-radius: 999rpx; padding: 4rpx; width: 320rpx; }
+.scale-item { flex: 1; height: 56rpx; line-height: 56rpx; text-align: center; font-size: 25rpx; color: #9c8877; border-radius: 999rpx; }
+.scale-item.on { background: #fff; color: #d05537; font-weight: 600; box-shadow: 0 4rpx 14rpx rgba(157,110,73,.10); }
+.heat-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10rpx; }
+.heat-nav-title { font-size: 28rpx; font-weight: 600; }
+.heat-arrow { width: 88rpx; height: 64rpx; display: flex; align-items: center; justify-content: center; font-size: 44rpx; color: #df582e; }
+.heat-arrow.off { color: #e2d5c4; }
+.heat-summary { font-size: 23rpx; color: #a18c7a; }
+
+/* 每类活动一个独立板块 */
+.heat-card { margin-top: 20rpx; padding: 24rpx; }
+.sec-name-row { display: flex; align-items: center; gap: 8rpx; }
+.sec-icon { font-size: 30rpx; }
+.sec-name { font-size: 27rpx; font-weight: 600; }
+.sec-stats { font-size: 20rpx; color: #a89483; line-height: 1.5; }
+.sec-weekdays { display: grid; grid-template-columns: repeat(7, 60rpx); gap: 6rpx; font-size: 20rpx; color: #b2a08e; text-align: center; margin-bottom: 8rpx; }
+.sec-grid { display: grid; }
+.sec-grid.g-week { grid-template-columns: repeat(7, 60rpx); gap: 6rpx; }
+.sec-grid.g-month { grid-template-columns: repeat(7, 1fr); gap: 8rpx; }
+.sec-grid.g-year { grid-template-columns: repeat(26, 1fr); gap: 3rpx; }
+
+/* 周 / 月：左侧标签 + 右侧格子；月视图文字区更宽、排版更松 */
+.sec-side { display: flex; align-items: center; }
+.sec-side.s-month .sec-label { width: 270rpx; }
+.sec-side.s-month .sec-name-row { margin-bottom: 8rpx; }
+.sec-side.s-month .sec-name { font-size: 28rpx; }
+.sec-side.s-month .sec-stats { font-size: 22rpx; }
+.sec-label { width: 150rpx; flex-shrink: 0; padding-right: 10rpx; box-sizing: border-box; }
+.sec-label .sec-stats { margin-top: 6rpx; }
+.sec-main { flex: 1; min-width: 0; }
+
+/* 年：标题行左右分布，统计靠右，下面满宽密格 */
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; }
+.sec-head .sec-stats { font-size: 22rpx; }
+
+/* 格子大小随尺度变化：周 60rpx 带件数，月占右半（7 列均分），年满宽密排 */
+.heat-cell { display: flex; align-items: center; justify-content: center; background: #f5eee4; color: #8a6f5c; font-weight: 600; box-sizing: border-box; }
+.g-week .heat-cell { width: 60rpx; height: 60rpx; border-radius: 14rpx; font-size: 23rpx; }
+.g-month .heat-cell { height: 44rpx; border-radius: 10rpx; }
+.g-year .heat-cell { height: 20rpx; border-radius: 5rpx; }
+.g-week .heat-cell.lv3, .g-month .heat-cell.lv3 { color: #fff; }
+.heat-cell-press { opacity: .75; }
+
+/* 每类自己的色系，深浅代表那天记了多少件 */
+.row-travel .lv1 { background: rgba(232, 159, 54, .22); }
+.row-travel .lv2 { background: rgba(232, 159, 54, .48); }
+.row-travel .lv3 { background: #e89f36; }
+.row-mahjong .lv1 { background: rgba(105, 149, 134, .22); }
+.row-mahjong .lv2 { background: rgba(105, 149, 134, .48); }
+.row-mahjong .lv3 { background: #699586; }
+.row-food .lv1 { background: rgba(216, 99, 127, .22); }
+.row-food .lv2 { background: rgba(216, 99, 127, .48); }
+.row-food .lv3 { background: #d8637f; }
+
+.hint { text-align: center; margin: 18rpx 0 0; color: #a8968a; font-size: 23rpx; line-height: 1.7; }
+.sync-warning { color: #bd6a38; margin-bottom: 18rpx; }
+.local-note { text-align: center; margin-top: 28rpx; color: #b1a092; font-size: 21rpx; line-height: 1.7; }
+
+@import "./calendar-wxa-auto-dark.wxss";

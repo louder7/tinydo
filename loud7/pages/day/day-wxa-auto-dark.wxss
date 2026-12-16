@@ -1,0 +1,11 @@
+/* 当日页。文案色跟随共用那份 tinydo 深色，这里只补本页独有的几处。 */
+@media (prefers-color-scheme: dark) {
+    .day-date { color: #efe4d8; }
+    .day-week, .day-count { color: #a2917f; }
+    .notice, .sync-warning { color: #d08a4e; }
+    /* 活动之间的分隔线是暖色细线，深底上要压暗才不抢戏 */
+    .activity + .activity { border-top-color: #332c25; }
+    .activity-icon { background: #2a241d; }
+    .notice { margin-bottom: 16rpx; }
+    .sync-warning { margin-bottom: 16rpx; }
+}

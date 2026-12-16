@@ -1,0 +1,67 @@
+@import "../../styles/travel.wxss";
+.trips-heading { display: flex; align-items: center; justify-content: space-between; margin: 12rpx 0 28rpx; }
+.trips-heading .title { margin: 0; font-size: 42rpx; }
+/* 帮助要**真正贴住右缘**（用户：帮助右对齐）。
+   原来 `padding: 0 12rpx` 是给文字留的呼吸位，但按钮右缘已经跟容器齐平了，
+   这12rpx 右内边距把文字整体左推——渲染实测右缘 456px vs 容器 463px，正好差 12rpx。
+   改成 `padding: 0` 让文字直接贴齐；左边距靠 `margin-left: auto` 顶开。
+   `display:flex; justify-content:flex-end` 是双保险：小程序 <button> 默认
+   `display:block` + 内部居中，光靠 `text-align` 在真机上不一定贴边。 */
+.help-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  background: transparent;
+  color: #42665e;
+  font-size: 26rpx;
+  line-height: 64rpx;
+}
+/* button 自带的 ::after 会画出一条横跨按钮的细线 */
+.help-action::after { border: 0; }
+/* 水平内边距必须和 .trip-item（24rpx）同值：创建卡与列表卡是上下相邻的同一套卡片，
+   两边内容要落在同一条竖线上。之前是 28rpx，右缘比列表卡的 › 靠左 4rpx，
+   看着就是「上面这块比下面偏左」。上下仍留 28rpx。 */
+.create-section { padding: 28rpx 24rpx; background: #fff; border-radius: 28rpx; margin-bottom: 36rpx; }
+.section-label { font-size: 29rpx; font-weight: 700; margin-bottom: 20rpx; }
+.create-section .input { background: #faf6f0; border: 0; }
+.create-button { margin-top: 18rpx; }
+.trip-list { margin-top: 0; }
+.trip-item { padding: 26rpx 4rpx; border-bottom: 1rpx solid #f0e7dc; animation: tripIn 0.3s ease-out backwards; }
+.trip-item:nth-child(2) { animation-delay: 0.05s; }
+.trip-item:nth-child(3) { animation-delay: 0.1s; }
+.trip-item:nth-child(4) { animation-delay: 0.15s; }
+.trip-item:nth-child(5) { animation-delay: 0.2s; }
+@keyframes tripIn { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
+.trip-item-press { opacity: 0.7; }
+.trip-item .row { align-items: center; }
+.trip-copy { min-width: 0; flex: 1; }
+.trip-name-row { display: flex; align-items: center; gap: 12rpx; min-width: 0; margin-bottom: 8rpx; }
+.trip-name { font-size: 32rpx; font-weight: 650; line-height: 1.35; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trip-status { flex: 0 0 auto; font-size: 20rpx; font-weight: 600; padding: 4rpx 14rpx; border-radius: 999rpx; }
+.trip-status.status-upcoming { background: #eef5ff; color: #3a5fa8; }
+.trip-status.status-active { background: #fff0e5; color: #db6846; }
+.trip-status.status-ended { background: #eef0ef; color: #a2978b; }
+.trip-item .subtle { line-height: 1.5; }
+.trip-arrow { flex: 0 0 32rpx; color: #b3a598; font-size: 44rpx; line-height: 1; text-align: right; }
+.empty-trips { padding: 36rpx 0; color: #767e7b; font-size: 26rpx; }
+
+/* 深色适配 trips-wxa-auto-dark.wxss 由**本文件最后一行**引入，这个位置不能动。
+   它一旦夹在中间，下面这几条浅色规则（.create-section 渐变底、.trip-item 白底…）
+   就会按 CSS 后加载优先把它整块盖掉，深色永远不生效——之前就是这么踩的。
+   工具默认把 @import 生成在这里，别手贱往上挪。 */
+
+.create-section { position: relative; background: linear-gradient(120deg, #fffdf9, #fff3e6); border: 1rpx solid #fff; box-shadow: 0 8rpx 28rpx rgba(144,105,70,.035); }
+/* 129rpx = 装饰图留位 + 上面把水平内边距收窄让出来的 4rpx，
+   收窄后 label 的可用宽度变多，不补回来长标题就会压到行李箱 */
+.create-section .section-label { position: relative; z-index: 1; padding-right: 129rpx; }
+.travel-decoration { position: absolute; width: 140rpx; height: 130rpx; right: 14rpx; top: -6rpx; overflow: hidden; pointer-events: none; }
+.travel-decoration image { position: absolute; width: 100%; height: 100%; left: 0; top: 0; }
+.trip-item { background: #fffdf9; border: 1rpx solid #f3eadf; border-radius: 32rpx; padding: 26rpx 24rpx; margin-bottom: 18rpx; box-shadow: 0 6rpx 24rpx rgba(144,105,70,.025); }
+.help-action { color: #bd7757; }
+
+@import "./trips-wxa-auto-dark.wxss";

@@ -1,0 +1,94 @@
+<view class="view">
+  <view wx:if="{{loading}}" class="card muted">加载中…</view>
+
+  <block wx:if="{{game}}">
+    <view class="card table-head">
+      <view class="row-between">
+        <view class="grow">
+          <view class="table-name" hover-class="pressed" bindtap="onRenameTable">
+            {{game.name}}
+            <text wx:if="{{isCreator}}" class="rename-hint">轻点可改名</text>
+          </view>
+          <view class="muted head-meta">{{playerCount}}/4 人 · 有效 {{validRoundCount}} 局<text wx:if="{{timeText}}"> · {{timeText}}</text></view>
+          <view class="rule-strip" wx:if="{{ruleName}}">
+            <text class="rule-strip-tag">规则</text>{{ruleName}}
+            <text class="rule-strip-sub">{{ruleText}}</text>
+          </view>
+        </view>
+        <button wx:if="{{isCreator && playerCount < 4}}" class="btn-share" open-type="share" hover-class="pressed">邀请牌友</button>
+      </view>
+    </view>
+
+    <view class="felt">
+      <image class="felt-mountains" src="/mahjong/assets/qian-village-cutout.png" mode="aspectFill" aria-hidden="true" />
+      <view class="felt-band band-batik"></view>
+      <view class="felt-wall tile-wall"></view>
+      <block wx:for="{{seats}}" wx:key="index">
+        <view wx:if="{{!item.empty}}" class="seat">
+          <view class="seat-avatar-wrap">
+            <image wx:if="{{item.avatar}}" class="seat-avatar" src="{{item.avatar}}" mode="aspectFill" binderror="onSeatAvatarError" data-index="{{index}}" />
+            <view wx:else class="seat-avatar seat-avatar-fallback">{{item.avatarText}}</view>
+            <view wx:if="{{item.virtual}}" class="seat-virtual-tag">代记</view>
+          </view>
+          <view class="seat-name">{{item.name}}</view>
+          <view class="seat-net {{item.netClass}}">{{item.netText}}</view>
+          <view class="seat-label muted">累计</view>
+        </view>
+        <view wx:if="{{item.empty}}" class="seat seat-empty-slot" hover-class="pressed" bindtap="onAddMember">
+          <view class="seat-empty-plus" wx:if="{{isCreator}}">＋</view>
+          <view class="seat-empty-text">{{isCreator ? '添加牌友' : '空位'}}</view>
+        </view>
+      </block>
+      <view class="felt-center">
+        <view class="chip-pot">
+          <view class="felt-center-title">四家合计</view>
+          <view class="felt-center-net {{totalZero ? 'zero-ok' : 'zero-bad'}}">{{totalZero ? '0' : '不平'}}</view>
+          <view class="felt-center-net {{totalZero ? 'zero-ok' : 'zero-bad'}}">{{totalZero ? '✓' : '!'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="act-row">
+      <view class="btn {{view ? 'disabled' : ''}}" hover-class="pressed" bindtap="onGoRecord">记一局</view>
+      <view class="btn ghost {{view ? 'disabled' : ''}}" hover-class="pressed" bindtap="onGoAdjust">人工调整</view>
+    </view>
+    <view wx:if="{{view}}" class="card muted readonly-note">
+      只有桌主可以记分和调整；牌友实时同步查看。桌主点空位可手动添加不用微信的牌友。
+    </view>
+
+    <view class="card">
+      <view class="section-title">逐局记录</view>
+      <view wx:if="{{!rounds.length}}" class="muted">还没有记录，点「记一局」开始。</view>
+      <view wx:for="{{rounds}}" wx:key="id" class="round">
+        <view class="round-head" hover-class="pressed" bindtap="onToggleRound" data-index="{{index}}">
+          <view class="grow">
+            <view class="round-title">
+              <text class="round-seq">第{{item.seq}}局</text>
+              <text wx:if="{{item.system === 'manual-adjust'}}" class="tag-manual">人工调整</text>
+              <text wx:if="{{item.revoked}}" class="tag-revoked">已作废</text>
+            </view>
+            <view class="round-label">{{item.label}}</view>
+          </view>
+          <view class="round-nets">
+            <text wx:for="{{item.nets}}" wx:for-item="n" wx:key="id" class="{{n.v > 0 ? 'net-pos' : (n.v < 0 ? 'net-neg' : 'net-zero')}}" space="nbsp">{{n.text}} </text>
+          </view>
+          <view class="arrow">{{item.expanded ? '▲' : '▼'}}</view>
+        </view>
+        <view wx:if="{{item.expanded}}" class="round-body">
+          <view wx:if="{{!item.transfers.length}}" class="muted">本局无转账。</view>
+          <view wx:for="{{item.transfers}}" wx:for-item="t" wx:key="index" class="tx row-between {{item.revoked ? 'tx-revoked' : ''}}">
+            <view class="grow">
+              <view class="tile-badge tb-{{t.category}}"><view wx:if="{{t.category === 'chicken'}}" class="tb-bird mj-bird"></view><text>{{t.catShort}}</text></view>
+              <text>{{t.from}} → {{t.to}}</text>
+              <text class="tx-note"> {{t.note}}</text>
+            </view>
+            <text class="tx-amount">{{t.amount}}</text>
+          </view>
+          <view wx:if="{{!item.revoked && !view}}" class="row-right">
+            <view class="btn-sm danger" hover-class="pressed" catchtap="onRevoke" data-roundid="{{item.id}}">作废本局</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

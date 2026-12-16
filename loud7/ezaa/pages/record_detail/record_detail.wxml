@@ -1,0 +1,31 @@
+<view class="page record-page">
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <view wx:elif="{{error}}" class="error-state"><view>{{error}}</view><button class="retry-action" bindtap="loadRecords">重试</button></view>
+  <block wx:elif="{{archive}}">
+    <view class="title">🗂️ 已撤销</view>
+    <view wx:if="{{!records.length}}" class="subtle">还没有已撤销记录。</view>
+    <button wx:for="{{records}}" wx:key="id" class="archive-record revoked" data-record-id="{{item.id}}" bindtap="openRecord">
+      <view>{{item.categoryEmoji}} {{item.kindName}} · {{item.categoryName}} · {{item.amountText}}</view>
+      <view>{{item.relationText}}</view>
+      <view>记账：{{item.creatorName}} · {{item.createdAtText}}</view>
+      <view>备注：{{item.meta.note || '未填写'}}</view>
+      <view>撤销：{{item.revokedByName}} · {{item.revokedAtText}}</view>
+      <view>原因：{{item.revokeReason}}</view>
+    </button>
+  </block>
+  <view wx:elif="{{record}}" class="record-body {{record.revoked ? 'revoked' : ''}}">
+    <view class="title">{{record.kindName}} · {{record.amountText}}</view>
+    <view wx:if="{{record.revoked}}" class="field">已撤销 · 不可恢复</view>
+    <view class="field">类型：{{record.categoryEmoji}} {{record.categoryName}}</view>
+    <view class="field">{{record.relationText}}</view>
+    <view class="field">日期：{{record.createdAtText}}</view>
+    <view class="field">记账人：{{record.creatorName}}</view>
+    <view class="field">备注：{{record.meta.note || '未填写'}}</view>
+    <block wx:if="{{record.revoked}}">
+      <view class="field">撤销人：{{record.revokedByName}}</view>
+      <view class="field">撤销时间：{{record.revokedAtText}}</view>
+      <view class="field">撤销原因：{{record.revokeReason}}</view>
+    </block>
+    <button wx:if="{{record.canRevoke}}" class="button danger revoke-button" bindtap="revoke" disabled="{{revoking}}" loading="{{revoking}}">撤销记录</button>
+  </view>
+</view>

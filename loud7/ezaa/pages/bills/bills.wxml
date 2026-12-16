@@ -1,0 +1,39 @@
+<view class="page bills-page">
+  <image class="page-bg" src="/ezaa/assets/trip-seaside.png" mode="aspectFill" />
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <block wx:else>
+    <view class="new-bill" bindtap="goAddExpense" role="button" aria-label="记一笔">
+      <view class="new-bill-icon">✍️</view>
+      <view class="new-bill-copy">
+        <view class="new-bill-title">记一笔</view>
+        <view class="new-bill-subtle">支出、收入、转账</view>
+      </view>
+      <view class="new-bill-plus">＋</view>
+    </view>
+
+    <view class="bill-list">
+      <view wx:if="{{!records.length}}" class="subtle empty-bills">还没有账单，点上方“记一笔”开始。</view>
+      <view wx:for="{{records}}" wx:key="id" class="record-swipe">
+        <button wx:if="{{item.canRevoke && swipedId === item.id}}" class="swipe-revoke" data-record-id="{{item.id}}" catchtap="revokeExpense" disabled="{{revoking}}">撤销</button>
+        <view class="bill-card {{item.kindClass}} {{swipedId === item.id ? 'swiped' : ''}}" data-record-id="{{item.id}}" bindtouchstart="onRecordTouchStart" bindtouchend="onRecordTouchEnd" bindtap="openRecord">
+          <view class="bill-top">
+            <view class="bill-category">{{item.categoryEmoji}} {{item.categoryName}}</view>
+            <view class="bill-amount">{{item.amountText}}</view>
+          </view>
+          <view class="bill-strip">
+            <text class="strip-strong">{{item.payText}}</text>
+            <text wx:if="{{item.shareSummary}}" class="strip-muted">，参与：{{item.shareSummary}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="revoked-section" wx:if="{{revokedRecords.length}}">
+      <view class="revoked-title">已撤销（{{revokedRecords.length}}）</view>
+      <view wx:for="{{revokedRecords}}" wx:key="id" class="revoked-row" data-record-id="{{item.id}}" bindtap="openRecord">
+        <view class="revoked-name">{{item.categoryEmoji}} {{item.categoryName}}</view>
+        <view class="revoked-amount">{{item.amountText}}</view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,30 @@
+<view class="page members-page">
+  <image class="page-bg" src="/ezaa/assets/trip-seaside.png" mode="aspectFill" />
+  <view wx:if="{{loading}}" class="subtle">加载中...</view>
+  <block wx:else>
+    <button class="invite-button" open-type="share">邀请同行</button>
+
+    <view class="members-list">
+      <view wx:for="{{members}}" wx:key="id" class="member-row {{item.displayStatus}}">
+        <button wx:if="{{item.canSetAvatar}}" class="member-avatar-button" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" data-member-id="{{item.id}}" aria-label="更换自己的头像">
+          <image wx:if="{{item.avatarUrl}}" class="member-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="member-avatar avatar-fallback">{{item.avatarText}}</view>
+        </button>
+        <block wx:else>
+          <image wx:if="{{item.avatarUrl}}" class="member-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="member-avatar avatar-fallback">{{item.avatarText}}</view>
+        </block>
+        <view class="member-copy"><view class="member-name">{{item.name}}</view><view wx:if="{{item.displayStatus === 'exited'}}" class="member-state">已退出</view></view>
+        <view class="member-actions">
+          <view wx:if="{{item.canRevoke || item.canExit}}" class="member-small-action muted" role="button" aria-label="{{item.canRevoke ? '撤销邀请' : '退出'}}" data-member-id="{{item.id}}" bindtap="revokeOrExitMember">{{item.canRevoke ? '撤销邀请' : '退出'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="add-member-row">
+      <input class="member-input" placeholder="手动添加同伴姓名" value="{{memberName}}" bindinput="onMemberNameInput" />
+      <button class="add-member-button" bindtap="addManualMember">＋ 添加</button>
+    </view>
+    <view class="member-hint subtle">微信成员只能本人退出；没有账务的成员可由组织者或本人撤销邀请。</view>
+  </block>
+</view>

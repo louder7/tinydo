@@ -1,0 +1,37 @@
+/*
+首页（四张工具卡入口）。
+
+四张入口卡的通铺插画是**透明 PNG**，卡片只有一块渐变底、图自己贴在底上，
+所以深处不深处都成立——不像 sky 那三张白底插画必须靠白卡隐形。
+但渐变还是整体压暗了一档：不是换一套配色，是「同一张卡、夜里那一版」，
+每张留一点自己的色相（旅行偏灰、麻将偏棕、食物偏绿、天象偏蓝），
+十一档的亮底换成十一档的暗底，强调色 #ff8a5b / #df704a / #ffbc75 一个都不换。
+*/
+@media (prefers-color-scheme: dark) {
+    page { background: #171412; }
+    .home { color: #efe4d8; }
+
+    /* hero：上的暖光收成暗棕，halo 仍是同一处的辉光，只是不再发白 */
+    .hero { background: linear-gradient(135deg, #241d16 0%, #171412 65%); }
+    .hero-halo { background: radial-gradient(circle, #4a3524, rgba(74, 53, 36, 0)); }
+
+    .eyebrow, .slogan, .section-note, .tool-desc { color: #a2917f; }
+    .brand-name { color: #efe4d8; }
+    /* .brand-dot 是 #ff865b，.spark-one 是 #ffbc75：夜版里它们就是剩下来那几处亮点，不动 */
+
+    .tool {
+        border-color: rgba(255, 255, 255, .10);
+        box-shadow: 0 10rpx 32rpx rgba(0, 0, 0, .30);
+    }
+    .travel { background: linear-gradient(115deg, #2a2721 0%, #24201a 53%, #1d272b 100%); }
+    .mahjong { background: linear-gradient(115deg, #2a2520 0%, #252019 52%, #2c211c 100%); }
+    .food { background: linear-gradient(115deg, #262722 0%, #212319 52%, #1d2620 100%); }
+    .sky { background: linear-gradient(115deg, #23242b 0%, #1e2028 52%, #1c2231 100%); }
+
+    /* 右上橙字压在插画上，白色光晕在浅底和深底上都要用——那是保可读性的，
+       不是装饰；底一暗就把它换成深色描边的话，字会陷进图里。 */
+    .tool-action { text-shadow: 0 0 6rpx #fff, 0 0 12rpx #fff, 0 1rpx 2rpx rgba(255, 255, 255, .95); }
+
+    .more { color: #a2917f; }
+    .spark-two { color: #5f6b5e; }
+}

@@ -1,0 +1,136 @@
+/*
+此文件为开发者工具生成，生成时间: 2026/9/28 20:15:07
+使用方法：
+在 trips.wxss 文件**末尾**引入样式（不能插在中间——@import 一旦后面还有规则，
+这一整块深色就会被引擎忽略，工具默认落的位置正是坑）
+```
+@import "./trips-wxa-auto-dark.wxss";
+ */
+@media (prefers-color-scheme: dark) {
+
+    /* ── 底色与全局类 ──────────────────────────────────────────
+       travel.wxss 是被 trips.wxss 在开头 import 进来的，其中的
+       `page`、.button、.input、.chip 会盖掉 app 级那套深色（app 文件在
+       app.wxss 末尾引入，先于页面 wxss 加载）。页面级文件后加载，
+       所以这几个全局类要在这里按本页重新定义一遍。 */
+    page {
+        background: rgb(24, 25, 25);
+        color: rgb(222, 226, 231);
+    }
+
+    .panel {
+        background: rgb(17, 17, 17);
+    }
+
+    .subtle {
+        color: rgb(131, 138, 152);
+    }
+
+    .button {
+        background: rgb(189, 54, 29);
+        color: rgb(17, 17, 17);
+    }
+
+    .button.secondary {
+        background: rgb(33, 24, 18);
+        color: rgb(218, 99, 66);
+    }
+
+    .button.danger {
+        background: rgb(255, 102, 82);
+    }
+
+    .input, .textarea {
+        background: rgb(17, 17, 17);
+        border-color: rgb(30, 31, 33);
+    }
+
+    .chip {
+        border-color: rgb(30, 31, 33);
+        color: rgb(183, 194, 213);
+    }
+
+    .chip.active {
+        background: rgb(72, 161, 152);
+        border-color: rgb(72, 161, 152);
+        color: rgb(17, 17, 17);
+    }
+
+    /* ── 标题行：🧳 我的旅行 与 右上角「💡 帮助」 ── */
+    .trips-heading .title {
+        color: rgb(237, 238, 240);
+    }
+
+    .help-action {
+        color: rgb(214, 160, 130);
+    }
+
+    /* ── 创建卡「开启一段旅行」 ── */
+    .create-section {
+        background: rgb(28, 29, 31);
+        border-color: rgb(42, 44, 47);
+        box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, .34);
+    }
+
+    .section-label {
+        color: rgb(240, 241, 243);
+    }
+
+    .create-section .input {
+        background: rgb(37, 38, 40);
+        border-color: rgb(30, 31, 33);
+    }
+
+    /* 占位文字跟 body 同色会糊在输入框里，单独压暗 */
+    .create-section .input::placeholder {
+        color: rgb(140, 146, 152);
+    }
+
+    /* 右上角行李箱贴图在深底上要压低亮度，否则抢主视觉 */
+    .travel-decoration {
+        opacity: .5;
+    }
+
+    /* ── 旅行列表卡 ── */
+    .trip-item {
+        background: rgb(28, 29, 31);
+        border-color: rgb(45, 47, 50);
+        box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, .3);
+    }
+
+    .trip-item-press {
+        opacity: .7;
+    }
+
+    .trip-name {
+        color: rgb(237, 238, 240);
+    }
+
+    .trip-item .subtle {
+        color: rgb(150, 156, 164);
+    }
+
+    .trip-arrow {
+        color: rgb(130, 136, 143);
+    }
+
+    .empty-trips {
+        color: rgb(150, 156, 164);
+    }
+
+    /* 三种行程状态：整体降饱和，靠明度差保留可辨 */
+    .trip-status.status-upcoming {
+        background: rgb(26, 38, 62);
+        color: rgb(158, 188, 238);
+    }
+
+    .trip-status.status-active {
+        background: rgb(52, 32, 22);
+        color: rgb(240, 162, 132);
+    }
+
+    .trip-status.status-ended {
+        background: rgb(38, 39, 41);
+        color: rgb(158, 162, 167);
+    }
+}

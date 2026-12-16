@@ -1,0 +1,27 @@
+<view class="tiny-page">
+  <view class="day-head">
+    <view class="day-date">{{date}}</view>
+    <view class="day-week">{{weekday}}{{isToday ? ' · 今天' : ''}}</view>
+  </view>
+
+  <view class="notice tiny-note" wx:if="{{notice}}">{{notice}}</view>
+  <view class="sync-warning tiny-note" wx:if="{{warning}}">{{warning}}。<text class="retry" bindtap="retry">点我重试</text></view>
+
+  <view class="tiny-card">
+    <view class="tiny-empty" wx:if="{{loading}}">正在找这一天的小事……</view>
+    <block wx:elif="{{entries.length}}">
+      <navigator class="activity" wx:for="{{entries}}" wx:key="id" url="{{item.url}}" hover-class="none">
+        <view class="activity-icon">{{item.icon}}</view>
+        <view class="activity-copy">
+          <view class="tiny-heading">{{item.name}}</view>
+          <view class="activity-note" wx:if="{{item.note}}">{{item.note}}</view>
+          <view class="tiny-note">{{item.start === item.end ? '这一天' : item.start + ' 至 ' + item.end}}</view>
+        </view>
+        <view class="activity-arrow">›</view>
+      </navigator>
+    </block>
+    <view class="tiny-empty" wx:else>这天还没有记录。</view>
+  </view>
+
+  <view class="day-count tiny-note" wx:if="{{!loading && entries.length}}">这一天一共 {{entries.length}} 件</view>
+</view>

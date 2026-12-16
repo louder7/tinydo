@@ -1,0 +1,30 @@
+/* 顶部切换栏（天象 / 潮汐）。
+   两个页面 @import 同一份，样式不重复也不会各自漂移。
+   沿用 sky 的浅色主视觉：白底、细下边线、当前项深色加粗 + 一小段暖色横杠。 */
+
+.skytabs {
+  display: flex;
+  background: #ffffff;
+  border-bottom: 1rpx solid #eef0f2;
+}
+.skytabs-item {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 18rpx 0 14rpx;
+  font-size: 26rpx;
+  color: #9aa1ab;
+}
+.skytabs-item.on {
+  color: #24272b;
+  font-weight: 600;
+}
+/* 当前项下面那 40rpx 的暖色短横杠 */
+.skytabs-bar {
+  display: block;
+  width: 40rpx;
+  height: 4rpx;
+  margin: 6rpx auto 0;
+  background: #df582e;
+  border-radius: 2rpx;
+}
